@@ -2,8 +2,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { getAccount, type AccountRow } from '../db.js';
 import { badRequest, notFound } from '../errors.js';
 import type { Router } from '../http.js';
-import { seal, withScope, type SEALContext } from '../seal.js';
-import { asObject, base64Of, profileIdOf, scaleBitsOf, userIdOf } from '../validate.js';
+import { hasValidScale, isValidCiphertextShape, seal, withScope, type SEALContext } from '../seal.js';
+import { asObject, assertEmptyQuery, base64Of, profileIdOf, queryUserIdOf, scaleBitsOf, userIdOf } from '../validate.js';
 
 type Artifacts = Pick<AccountRow, 'ckks_params_b64' | 'public_key_b64' | 'relin_key_b64' | 'balance_ciphertext_b64' | 'scale_bits'>;
 
@@ -37,12 +37,15 @@ function validateArtifacts(a: Artifacts) {
     load(new seal.PublicKey(), a.public_key_b64, 'public_key_b64');
     load(new seal.RelinKeys(), a.relin_key_b64, 'relin_key_b64');
     const balance = load(new seal.Ciphertext(), a.balance_ciphertext_b64, 'initial_balance_ciphertext_b64');
+    if (!isValidCiphertextShape(balance)) {
+      throw invalidSeal("Invalid 'initial_balance_ciphertext_b64': expected non-transparent size-2 ciphertext.");
+    }
 
     const levelOf = (id: { values(): unknown }) => String(id.values());
     if (levelOf(scope.own(balance.parmsId())) !== levelOf(scope.own(context.firstParmsId()))) {
       throw invalidSeal("'initial_balance_ciphertext_b64' is not at the top level of the context.");
     }
-    if (Math.abs(Math.log2(balance.scale()) - a.scale_bits) >= 1.0) {
+    if (!hasValidScale(balance.scale(), a.scale_bits)) {
       throw invalidSeal("Ciphertext scale does not match 'scale_bits'.");
     }
   });
@@ -52,6 +55,7 @@ const alreadyActive = (userId: string) => badRequest('ACCOUNT_ALREADY_ACTIVE', `
 
 export function registerAccount(route: Router, db: DatabaseSync) {
   route('POST', '/api/activate', async (req) => {
+    assertEmptyQuery(req.query);
     const body = asObject(await req.json());
     const userId = userIdOf(body.user_id);
     const profileId = profileIdOf(body.profile_id);
@@ -99,7 +103,7 @@ export function registerAccount(route: Router, db: DatabaseSync) {
   });
 
   route('GET', '/api/check-balance', (req) => {
-    const userId = userIdOf(req.query.get('user_id'));
+    const userId = queryUserIdOf(req.query);
     const account = getAccount(db, userId);
     if (!account) throw notFound('ACCOUNT_NOT_FOUND', `Account '${userId}' has not been activated.`);
     return {

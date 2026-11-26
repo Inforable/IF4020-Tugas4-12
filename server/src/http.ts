@@ -48,7 +48,12 @@ export function createHttpServer(register: (route: Router) => void): Server {
 
   return createServer(async (req, res) => {
     try {
-      const url = new URL(req.url ?? '/', 'http://localhost');
+      let url: URL;
+      try {
+        url = new URL(req.url ?? '/', 'http://localhost');
+      } catch {
+        throw badRequest('VALIDATION_ERROR', 'Invalid request URL.');
+      }
       if (req.method === 'OPTIONS') return sendEmpty(res);
       const handler = routes.get(`${req.method} ${url.pathname}`);
       if (!handler) throw notFound('NOT_FOUND', 'Route not found.');

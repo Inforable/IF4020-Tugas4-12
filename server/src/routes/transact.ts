@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { getAccount, listTransactions, recordTransaction, type AccountRow } from '../db.js';
-import { ApiError, badRequest, notFound } from '../errors.js';
+import { badRequest, notFound } from '../errors.js';
 import type { Router } from '../http.js';
-import { seal, withScope } from '../seal.js';
-import { asObject, base64Of, discountCodeOf, productIdOf, userIdOf } from '../validate.js';
+import { hasValidScale, isValidCiphertextShape, loadAccountCiphertext, seal, withEvalGuard, withScope } from '../seal.js';
+import { asObject, assertEmptyQuery, base64Of, discountCodeOf, productIdOf, queryUserIdOf, userIdOf } from '../validate.js';
 
 interface Product {
   product_id: string;
@@ -24,15 +24,6 @@ const rawCatalog = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/
 };
 const PRODUCTS = new Map(rawCatalog.products.map((p) => [p.product_id, p]));
 const DISCOUNTS = new Map(rawCatalog.discounts.map((d) => [d.discount_code, d]));
-
-function isContextMismatchError(e: unknown): boolean {
-  const msg = e && typeof e === 'object' && 'message' in e ? (e as { message: unknown }).message : e;
-  const text = Array.isArray(msg) ? msg.join(' ') : String(msg);
-  return text.includes('ciphertext data is invalid');
-}
-
-const hasValidScale = (scale: number, scaleBits: number) =>
-  Number.isFinite(scale) && scale > 0 && Math.abs(Math.log2(scale) - scaleBits) < 1.0;
 
 function evaluateTransact(
   account: AccountRow,
@@ -56,41 +47,16 @@ function evaluateTransact(
     const balParmsId = scope.own(cBalance.parmsId());
     const balData = context.getContextData(balParmsId);
     if (balData) scope.own(balData);
-    if (!balData || !hasValidScale(cBalance.scale(), account.scale_bits)) {
+    if (!balData || !isValidCiphertextShape(cBalance) || !hasValidScale(cBalance.scale(), account.scale_bits)) {
       throw badRequest('CONTEXT_MISMATCH', 'Stored balance ciphertext does not match account CKKS context.');
     }
     const balIdx = balData.chainIndex();
 
-    const loadCiphertext = (b64: string, field: string) => {
-      const ct = scope.own(new seal.Ciphertext());
-      try {
-        ct.loadFromBase64(context, b64);
-      } catch (e) {
-        if (isContextMismatchError(e)) {
-          throw badRequest('CONTEXT_MISMATCH', `'${field}' does not match the account CKKS context.`);
-        }
-        throw badRequest('INVALID_SEAL_OBJECT', `Invalid '${field}': failed to deserialize SEAL ciphertext.`);
-      }
-      if (ct.isTransparent() || ct.size() !== 2) {
-        throw badRequest('INVALID_SEAL_OBJECT', `Invalid '${field}': expected non-transparent size-2 ciphertext.`);
-      }
-      const parmsId = scope.own(ct.parmsId());
-      const data = context.getContextData(parmsId);
-      if (data) scope.own(data);
-      if (!data) {
-        throw badRequest('CONTEXT_MISMATCH', `'${field}' parmsId is not valid for the account CKKS context.`);
-      }
-      if (!hasValidScale(ct.scale(), account.scale_bits)) {
-        throw badRequest('CONTEXT_MISMATCH', `'${field}' scale does not match account 'scale_bits'.`);
-      }
-      return { ct, parmsId, chainIndex: data.chainIndex() };
-    };
-
-    const q = loadCiphertext(quantityB64, 'quantity_ciphertext_b64');
+    const q = loadAccountCiphertext(scope, context, account.scale_bits, quantityB64, 'quantity_ciphertext_b64');
     if (q.chainIndex < 2) {
       throw badRequest('CONTEXT_MISMATCH', "'quantity_ciphertext_b64' requires multiplicative depth (chainIndex) >= 2.");
     }
-    loadCiphertext(metadataB64, 'metadata_ciphertext_b64');
+    loadAccountCiphertext(scope, context, account.scale_bits, metadataB64, 'metadata_ciphertext_b64');
 
     const cQ = q.ct;
     const qParmsId = q.parmsId;
@@ -111,9 +77,8 @@ function evaluateTransact(
 
     const cBill = scope.own(new seal.Ciphertext());
     const cBalanceNew = scope.own(new seal.Ciphertext());
-    let serverEvalMs: number;
 
-    try {
+    const serverEvalMs = withEvalGuard('Homomorphic evaluation failed for the account CKKS parameters.', () => {
       const t0 = performance.now();
 
       const cP = encryptScalar(product.unit_price);
@@ -162,11 +127,8 @@ function evaluateTransact(
       cBill.setScale(targetScale);
       evaluator.sub(cBalance, cBill, cBalanceNew);
 
-      serverEvalMs = performance.now() - t0;
-    } catch (e) {
-      if (e instanceof ApiError) throw e;
-      throw badRequest('CONTEXT_MISMATCH', 'Homomorphic evaluation failed for the account CKKS parameters.');
-    }
+      return performance.now() - t0;
+    });
 
     return {
       billB64: cBill.saveToBase64(seal.ComprModeType.zstd),
@@ -178,6 +140,7 @@ function evaluateTransact(
 
 export function registerTransact(route: Router, db: DatabaseSync) {
   route('POST', '/api/transact', async (req) => {
+    assertEmptyQuery(req.query);
     const body = asObject(await req.json());
     const userId = userIdOf(body.user_id);
     const productId = productIdOf(body.product_id);
@@ -223,7 +186,7 @@ export function registerTransact(route: Router, db: DatabaseSync) {
   });
 
   route('GET', '/api/get-transact', (req) => {
-    const userId = userIdOf(req.query.get('user_id'));
+    const userId = queryUserIdOf(req.query);
     const account = getAccount(db, userId);
     if (!account) throw notFound('ACCOUNT_NOT_FOUND', `Account '${userId}' has not been activated.`);
     return {
