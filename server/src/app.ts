@@ -3,6 +3,7 @@ import { openDb } from './db.js';
 import { createHttpServer } from './http.js';
 import { registerAccount } from './routes/account.js';
 import { registerMeta } from './routes/meta.js';
+import { registerTopup } from './routes/topup.js';
 
 export interface App {
   server: Server;
@@ -14,6 +15,7 @@ export function createApp(opts: { dbPath: string }): App {
   const server = createHttpServer((route) => {
     registerMeta(route);
     registerAccount(route, db);
+    registerTopup(route, db);
   });
   return {
     server,

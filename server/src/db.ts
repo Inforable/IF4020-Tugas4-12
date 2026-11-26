@@ -44,3 +44,6 @@ export function openDb(path: string): DatabaseSync {
 
 export const getAccount = (db: DatabaseSync, userId: string) =>
   db.prepare('SELECT * FROM accounts WHERE user_id = ?').get(userId) as unknown as AccountRow | undefined;
+
+export const updateBalance = (db: DatabaseSync, userId: string, balanceCiphertextB64: string) =>
+  db.prepare('UPDATE accounts SET balance_ciphertext_b64 = ? WHERE user_id = ?').run(balanceCiphertextB64, userId);
