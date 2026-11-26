@@ -1,8 +1,9 @@
 import type { AddressInfo } from 'node:net';
 import { createApp } from './app.js';
 
-const host = process.env.HOST ?? 'localhost';
-const port = Number(process.env.PORT ?? 3001);
+const host = process.env.HOST || 'localhost';
+const parsedPort = Number(process.env.PORT || 3001);
+const port = Number.isInteger(parsedPort) && parsedPort >= 0 && parsedPort <= 65535 ? parsedPort : 3001;
 const dbPath = process.env.DB_PATH ?? 'server/storage/fhe.db';
 const app = createApp({ dbPath });
 

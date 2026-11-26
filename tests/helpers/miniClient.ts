@@ -9,18 +9,38 @@ const seal = await SEAL();
 /** Local mini-client: holds the secret key, never sends it to the server. */
 export function createMiniClient(profileId: ProfileId = 'standard') {
   const p = profiles.profiles[profileId];
-  const parms = new seal.EncryptionParameters(seal.SchemeType.ckks);
-  parms.setPolyModulusDegree(p.poly_modulus_degree);
-  parms.setCoeffModulus(seal.CoeffModulus.Create(p.poly_modulus_degree, Int32Array.from(p.coeff_modulus_bits)));
-  const context = new seal.SEALContext(parms, true, seal.SecLevelType.tc128);
-  const keygen = new seal.KeyGenerator(context);
-  const secretKey = keygen.secretKey();
-  const publicKey = keygen.createPublicKey();
-  const relinKeys = keygen.createRelinKeys();
-  const encoder = new seal.CKKSEncoder(context);
-  const encryptor = new seal.Encryptor(context, publicKey);
-  const decryptor = new seal.Decryptor(context, secretKey);
-  const evaluator = new seal.Evaluator(context);
+  const owned: { delete(): void }[] = [];
+  const keep = <T extends { delete(): void }>(obj: T): T => {
+    owned.push(obj);
+    return obj;
+  };
+
+  let parms!: InstanceType<typeof seal.EncryptionParameters>;
+  let context!: InstanceType<typeof seal.SEALContext>;
+  let publicKey!: InstanceType<typeof seal.PublicKey>;
+  let relinKeys!: InstanceType<typeof seal.RelinKeys>;
+  let encoder!: InstanceType<typeof seal.CKKSEncoder>;
+  let encryptor!: InstanceType<typeof seal.Encryptor>;
+  let decryptor!: InstanceType<typeof seal.Decryptor>;
+  let evaluator!: InstanceType<typeof seal.Evaluator>;
+  try {
+    parms = keep(new seal.EncryptionParameters(seal.SchemeType.ckks));
+    parms.setPolyModulusDegree(p.poly_modulus_degree);
+    const coeffMod = keep(seal.CoeffModulus.Create(p.poly_modulus_degree, Int32Array.from(p.coeff_modulus_bits)));
+    parms.setCoeffModulus(coeffMod);
+    context = keep(new seal.SEALContext(parms, true, seal.SecLevelType.tc128));
+    const keygen = keep(new seal.KeyGenerator(context));
+    const secretKey = keep(keygen.secretKey());
+    publicKey = keep(keygen.createPublicKey());
+    relinKeys = keep(keygen.createRelinKeys());
+    encoder = keep(new seal.CKKSEncoder(context));
+    encryptor = keep(new seal.Encryptor(context, publicKey));
+    decryptor = keep(new seal.Decryptor(context, secretKey));
+    evaluator = keep(new seal.Evaluator(context));
+  } catch (e) {
+    for (const o of owned.reverse()) o.delete();
+    throw e;
+  }
   const scaleBits: number = p.scale_bits;
   const zstd = seal.ComprModeType.zstd;
 
@@ -31,17 +51,16 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
       encoder.encode(Float64Array.from(values), 2 ** (opts?.scaleBits ?? scaleBits), pt);
       encryptor.encrypt(pt, ct);
       for (let i = 0; i < (opts?.modSwitchSteps ?? 0); i++) {
-        const pid = ct.parmsId();
-        const cur = context.getContextData(pid);
-        const next = cur.nextContextData();
-        const nextPid = next.parmsId();
+        const temp: { delete(): void }[] = [];
+        const own = <T extends { delete(): void }>(o: T): T => (temp.push(o), o);
         try {
+          const pid = own(ct.parmsId());
+          const cur = own(context.getContextData(pid));
+          const next = own(cur.nextContextData());
+          const nextPid = own(next.parmsId());
           evaluator.cipherModSwitchToInplace(ct, nextPid);
         } finally {
-          nextPid.delete();
-          next.delete();
-          cur.delete();
-          pid.delete();
+          for (const o of temp.reverse()) o.delete();
         }
       }
       return ct.saveToBase64(zstd);
@@ -55,19 +74,16 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
     encryptVector([value], opts);
 
   const chainIndexOf = (b64: string): number => {
-    const ct = new seal.Ciphertext();
+    const temp: { delete(): void }[] = [];
+    const own = <T extends { delete(): void }>(o: T): T => (temp.push(o), o);
     try {
+      const ct = own(new seal.Ciphertext());
       ct.loadFromBase64(context, b64);
-      const pid = ct.parmsId();
-      const cd = context.getContextData(pid);
-      try {
-        return cd.chainIndex();
-      } finally {
-        cd.delete();
-        pid.delete();
-      }
+      const pid = own(ct.parmsId());
+      const cd = own(context.getContextData(pid));
+      return cd.chainIndex();
     } finally {
-      ct.delete();
+      for (const o of temp.reverse()) o.delete();
     }
   };
 
@@ -141,7 +157,8 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
     size3Ciphertext,
     activatePayload,
     dispose() {
-      for (const o of [evaluator, decryptor, encryptor, encoder, relinKeys, publicKey, secretKey, keygen, context, parms]) o.delete();
+      for (const o of owned.reverse()) o.delete();
+      owned.length = 0;
     },
   };
 }

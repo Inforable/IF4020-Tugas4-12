@@ -1,28 +1,10 @@
-import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
+import { requireDiscount, requireProduct } from '../catalog.js';
 import { getAccount, type AccountRow } from '../db.js';
 import { badRequest, notFound } from '../errors.js';
 import type { Router } from '../http.js';
 import { hasValidScale, loadAccountCiphertext, seal, withEvalGuard, withScope } from '../seal.js';
 import { asObject, assertEmptyQuery, base64Of, discountCodeOf, productIdOf, userIdOf } from '../validate.js';
-
-interface Product {
-  product_id: string;
-  unit_price: number;
-}
-interface Discount {
-  discount_code: string;
-  rate: number;
-  fixed_cut: number;
-}
-
-const rawCatalog = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/catalog.json', import.meta.url)), 'utf8')) as {
-  products: Product[];
-  discounts: Discount[];
-};
-const PRODUCTS = new Map(rawCatalog.products.map((p) => [p.product_id, p]));
-const DISCOUNTS = new Map(rawCatalog.discounts.map((d) => [d.discount_code, d]));
 
 function evaluateSimdBatch(
   account: AccountRow,
@@ -48,13 +30,10 @@ function evaluateSimdBatch(
       };
     });
 
-    const items = parsed.map(({ productId, discountCode }) => {
-      const product = PRODUCTS.get(productId);
-      if (!product) throw badRequest('INVALID_PRODUCT', "Unknown 'product_id'.");
-      const discount = DISCOUNTS.get(discountCode);
-      if (!discount) throw badRequest('INVALID_DISCOUNT', "Unknown 'discount_code'.");
-      return { product, discount };
-    });
+    const items = parsed.map(({ productId, discountCode }) => ({
+      product: requireProduct(productId),
+      discount: requireDiscount(discountCode),
+    }));
 
     const q = loadAccountCiphertext(scope, context, account.scale_bits, quantitiesB64, 'quantities_ciphertext_b64');
     if (q.chainIndex < 2) {

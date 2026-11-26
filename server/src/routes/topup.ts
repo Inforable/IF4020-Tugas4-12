@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { getAccount, updateBalance, type AccountRow } from '../db.js';
-import { badRequest, notFound } from '../errors.js';
+import { notFound } from '../errors.js';
 import type { Router } from '../http.js';
-import { hasValidScale, isValidCiphertextShape, loadAccountCiphertext, seal, withEvalGuard, withScope } from '../seal.js';
+import { loadAccountCiphertext, seal, withEvalGuard, withScope } from '../seal.js';
 import { asObject, assertEmptyQuery, base64Of, userIdOf } from '../validate.js';
 
 function evaluateTopup(account: AccountRow, amountB64: string): { balanceB64: string; serverEvalMs: number } {
@@ -11,15 +11,13 @@ function evaluateTopup(account: AccountRow, amountB64: string): { balanceB64: st
     parms.loadFromBase64(account.ckks_params_b64);
     const context = scope.own(new seal.SEALContext(parms, true, seal.SecLevelType.tc128));
 
-    const cBalance = scope.own(new seal.Ciphertext());
-    cBalance.loadFromBase64(context, account.balance_ciphertext_b64);
-    const balParmsId = scope.own(cBalance.parmsId());
-    const balData = context.getContextData(balParmsId);
-    if (balData) scope.own(balData);
-    if (!balData || !isValidCiphertextShape(cBalance) || !hasValidScale(cBalance.scale(), account.scale_bits)) {
-      throw badRequest('CONTEXT_MISMATCH', 'Stored balance ciphertext does not match account CKKS context.');
-    }
-    const balIdx = balData.chainIndex();
+    const { ct: cBalance, parmsId: balParmsId, chainIndex: balIdx } = loadAccountCiphertext(
+      scope,
+      context,
+      account.scale_bits,
+      account.balance_ciphertext_b64,
+      'balance_ciphertext_b64',
+    );
 
     const { ct: cAmount, parmsId: amtParmsId, chainIndex: amtIdx } = loadAccountCiphertext(
       scope,
