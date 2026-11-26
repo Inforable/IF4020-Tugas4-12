@@ -24,11 +24,11 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
   const scaleBits: number = p.scale_bits;
   const zstd = seal.ComprModeType.zstd;
 
-  const encrypt = (value: number, opts?: { scaleBits?: number; modSwitchSteps?: number }): string => {
+  const encryptVector = (values: number[], opts?: { scaleBits?: number; modSwitchSteps?: number }): string => {
     const pt = new seal.Plaintext();
     const ct = new seal.Ciphertext();
     try {
-      encoder.encode(Float64Array.from([value]), 2 ** (opts?.scaleBits ?? scaleBits), pt);
+      encoder.encode(Float64Array.from(values), 2 ** (opts?.scaleBits ?? scaleBits), pt);
       encryptor.encrypt(pt, ct);
       for (let i = 0; i < (opts?.modSwitchSteps ?? 0); i++) {
         const pid = ct.parmsId();
@@ -51,6 +51,9 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
     }
   };
 
+  const encrypt = (value: number, opts?: { scaleBits?: number; modSwitchSteps?: number }): string =>
+    encryptVector([value], opts);
+
   const chainIndexOf = (b64: string): number => {
     const ct = new seal.Ciphertext();
     try {
@@ -68,18 +71,20 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
     }
   };
 
-  const decrypt = (b64: string): number => {
+  const decryptVector = (b64: string, length: number): number[] => {
     const ct = new seal.Ciphertext();
     const pt = new seal.Plaintext();
     try {
       ct.loadFromBase64(context, b64);
       decryptor.decrypt(ct, pt);
-      return encoder.decodeFloat64(pt)[0];
+      return Array.from(encoder.decodeFloat64(pt).slice(0, length));
     } finally {
       ct.delete();
       pt.delete();
     }
   };
+
+  const decrypt = (b64: string): number => decryptVector(b64, 1)[0];
 
   const activatePayload = (userId: string, initialBalance = 0) => ({
     user_id: userId,
@@ -91,12 +96,48 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
     initial_balance_ciphertext_b64: encrypt(initialBalance),
   });
 
+  const transparentCiphertext = (): string => {
+    const ct = new seal.Ciphertext(context);
+    try {
+      ct.setScale(2 ** scaleBits);
+      return ct.saveToBase64(zstd);
+    } finally {
+      ct.delete();
+    }
+  };
+
+  const size3Ciphertext = (): string => {
+    const pt = new seal.Plaintext();
+    const c1 = new seal.Ciphertext();
+    const c2 = new seal.Ciphertext();
+    const c3 = new seal.Ciphertext();
+    try {
+      encoder.encode(Float64Array.from([2]), 2 ** scaleBits, pt);
+      encryptor.encrypt(pt, c1);
+      encryptor.encrypt(pt, c2);
+      evaluator.multiply(c1, c2, c3);
+      c3.setScale(2 ** scaleBits);
+      return c3.saveToBase64(zstd);
+    } finally {
+      c3.delete();
+      c2.delete();
+      c1.delete();
+      pt.delete();
+    }
+  };
+
   return {
     tolerance: p.tolerances.money_abs_tolerance as number,
+    idTolerance: p.tolerances.id_round_tolerance as number,
+    negativeThreshold: p.tolerances.negative_balance_threshold as number,
     scaleBits,
     encrypt,
+    encryptVector,
     decrypt,
+    decryptVector,
     chainIndexOf,
+    transparentCiphertext,
+    size3Ciphertext,
     activatePayload,
     dispose() {
       for (const o of [evaluator, decryptor, encryptor, encoder, relinKeys, publicKey, secretKey, keygen, context, parms]) o.delete();

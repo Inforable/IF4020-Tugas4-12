@@ -42,8 +42,41 @@ export function openDb(path: string): DatabaseSync {
   return db;
 }
 
+export interface TransactionRow {
+  tx_id: string;
+  metadata_ciphertext_b64: string;
+  bill_ciphertext_b64: string;
+  created_at: string;
+}
+
+export interface NewTransaction extends TransactionRow {
+  user_id: string;
+}
+
 export const getAccount = (db: DatabaseSync, userId: string) =>
   db.prepare('SELECT * FROM accounts WHERE user_id = ?').get(userId) as unknown as AccountRow | undefined;
 
 export const updateBalance = (db: DatabaseSync, userId: string, balanceCiphertextB64: string) =>
   db.prepare('UPDATE accounts SET balance_ciphertext_b64 = ? WHERE user_id = ?').run(balanceCiphertextB64, userId);
+
+export function recordTransaction(db: DatabaseSync, tx: NewTransaction, balanceCiphertextB64: string): void {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    updateBalance(db, tx.user_id, balanceCiphertextB64);
+    db.prepare(
+      `INSERT INTO transactions (tx_id, user_id, metadata_ciphertext_b64, bill_ciphertext_b64, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).run(tx.tx_id, tx.user_id, tx.metadata_ciphertext_b64, tx.bill_ciphertext_b64, tx.created_at);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+export const listTransactions = (db: DatabaseSync, userId: string) =>
+  db
+    .prepare(
+      'SELECT tx_id, metadata_ciphertext_b64, bill_ciphertext_b64, created_at FROM transactions WHERE user_id = ? ORDER BY seq ASC',
+    )
+    .all(userId) as unknown as TransactionRow[];

@@ -4,6 +4,7 @@ import { createHttpServer } from './http.js';
 import { registerAccount } from './routes/account.js';
 import { registerMeta } from './routes/meta.js';
 import { registerTopup } from './routes/topup.js';
+import { registerTransact } from './routes/transact.js';
 
 export interface App {
   server: Server;
@@ -16,6 +17,7 @@ export function createApp(opts: { dbPath: string }): App {
     registerMeta(route);
     registerAccount(route, db);
     registerTopup(route, db);
+    registerTransact(route, db);
   });
   return {
     server,

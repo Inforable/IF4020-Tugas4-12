@@ -43,3 +43,18 @@ export function scaleBitsOf(v: unknown): number {
   }
   return v;
 }
+
+export function productIdOf(v: unknown): string {
+  if (typeof v !== 'string' || v.length === 0) {
+    throw badRequest('VALIDATION_ERROR', "Missing or invalid 'product_id': expected non-empty string.");
+  }
+  return v;
+}
+
+export function discountCodeOf(v: unknown): string {
+  if (v === undefined || v === null || v === '') return 'NONE';
+  if (typeof v !== 'string') {
+    throw badRequest('VALIDATION_ERROR', "Invalid 'discount_code': expected string or null.");
+  }
+  return v;
+}
