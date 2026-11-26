@@ -127,6 +127,7 @@ export function createMiniClient(profileId: ProfileId = 'standard') {
   };
 
   return {
+    slotCount: p.slot_count as number,
     tolerance: p.tolerances.money_abs_tolerance as number,
     idTolerance: p.tolerances.id_round_tolerance as number,
     negativeThreshold: p.tolerances.negative_balance_threshold as number,
