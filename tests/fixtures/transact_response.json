@@ -1,0 +1,8 @@
+{
+  "tx_id": "tx_01JDP8K7G9Q2V4M6N8R0T2W4Y6",
+  "user_id": "alice",
+  "bill_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0QmlsbDIyMDAwQWxpY2UwMQ==",
+  "balance_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0QmFsYW5jZTc4MDAwQWxpY2U=",
+  "created_at": "2026-11-26T12:05:00.000Z",
+  "server_eval_ms": 18.75
+}

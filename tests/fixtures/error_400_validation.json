@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid request payload: expected valid RFC 4648 Base64 ciphertext."
+  }
+}

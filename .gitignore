@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Persistent runtime data & databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+server/storage/
+
+# Private keys & exported key artifacts (never commit real/user keys)
+*.key
+params.bin
+account.meta.json
+!tests/fixtures/**
+
+# Environment & OS files
+.env
+.env.*
+!.env.example
+.DS_Store

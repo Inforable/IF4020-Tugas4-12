@@ -1,0 +1,9 @@
+{
+  "user_id": "alice",
+  "profile_id": "standard",
+  "scale_bits": 45,
+  "ckks_params_b64": "XqEQBAECAABWAAAAAAAAACi1L/0gie0BAIQCAgAgAAQAXqEQBAEAAAAYAAGA/v////8PwPX//x/A+P8AAAAAAAAAAAcAS/jEzhpPleidkwOMwOALEAE=",
+  "public_key_b64": "XqEQBAICAAA0AAAAAAAAAE1vY2tQdWJsaWNLZXlBbGljZVN0YW5kYXJkODE5Mg==",
+  "relin_key_b64": "XqEQBAMCAAA0AAAAAAAAAE1vY2tSZWxpbktleXNBbGljZVN0YW5kYXJkODE5Mg==",
+  "initial_balance_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0QmFsYW5jZVplcm9BbGljZQ=="
+}

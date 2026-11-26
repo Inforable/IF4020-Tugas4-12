@@ -1,0 +1,11 @@
+{
+  "user_id": "alice",
+  "transactions": [
+    {
+      "tx_id": "tx_01JDP8K7G9Q2V4M6N8R0T2W4Y6",
+      "metadata_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0TWV0YWRhdGExXzJfMUFsaQ==",
+      "bill_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0QmlsbDIyMDAwQWxpY2UwMQ==",
+      "created_at": "2026-11-26T12:05:00.000Z"
+    }
+  ]
+}

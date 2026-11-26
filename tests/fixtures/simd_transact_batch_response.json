@@ -1,0 +1,7 @@
+{
+  "user_id": "alice",
+  "batch_size": 2,
+  "slot_capacity": 4096,
+  "bills_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0U2ltZEJpbGxCYXRjaDJBbA==",
+  "server_eval_ms": 19.1
+}

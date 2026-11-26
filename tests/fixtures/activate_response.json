@@ -1,0 +1,8 @@
+{
+  "status": "activated",
+  "user_id": "alice",
+  "profile_id": "standard",
+  "scale_bits": 45,
+  "balance_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0QmFsYW5jZVplcm9BbGljZQ==",
+  "activated_at": "2026-11-26T12:00:00.000Z"
+}

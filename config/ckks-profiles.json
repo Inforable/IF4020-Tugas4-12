@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "library": {
+    "name": "node-seal",
+    "version": "7.0.0",
+    "upstream_seal_version": "4.1.2",
+    "import_variant": "node-seal/throws",
+    "scheme": "ckks",
+    "security_level_bits": 128,
+    "compression_mode": "zstd"
+  },
+  "default_profile": "standard",
+  "profiles": {
+    "standard": {
+      "profile_id": "standard",
+      "description": "Profil utama untuk operasi layanan harian dan evaluasi tagihan kedalaman 2 tanpa bootstrapping.",
+      "poly_modulus_degree": 8192,
+      "slot_count": 4096,
+      "coeff_modulus_bits": [60, 45, 45, 60],
+      "total_coeff_modulus_bits": 210,
+      "max_allowed_bits_tc128": 218,
+      "scale_bits": 45,
+      "max_mult_depth": 2,
+      "tolerances": {
+        "money_abs_tolerance": 0.5,
+        "id_round_tolerance": 0.25,
+        "negative_balance_threshold": -0.5
+      },
+      "parms_b64_zstd": "XqEQBAECAABWAAAAAAAAACi1L/0gie0BAIQCAgAgAAQAXqEQBAEAAAAYAAGA/v////8PwPX//x/A+P8AAAAAAAAAAAcAS/jEzhpPleidkwOMwOALEAE="
+    },
+    "high_precision": {
+      "profile_id": "high_precision",
+      "description": "Profil pembanding berpresisi tinggi dan kapasitas kedalaman perkalian 3 untuk benchmark dan uji akurasi.",
+      "poly_modulus_degree": 16384,
+      "slot_count": 8192,
+      "coeff_modulus_bits": [60, 50, 50, 50, 60],
+      "total_coeff_modulus_bits": 270,
+      "max_allowed_bits_tc128": 438,
+      "scale_bits": 50,
+      "max_mult_depth": 3,
+      "tolerances": {
+        "money_abs_tolerance": 0.01,
+        "id_round_tolerance": 0.1,
+        "negative_balance_threshold": -0.01
+      },
+      "parms_b64_zstd": "XqEQBAECAABbAAAAAAAAACi1L/0goRUCANQCAgBAAAUAXqEQBAEAAAAYAAGA/f////8PANL///8DAIDUAN+A/gAAAAAAAAAACABj+DBQMFAwmM3OyQFGYPAFiA=="
+    }
+  },
+  "reference_vector": {
+    "description": "Contoh perhitungan acuan sesuai Spesifikasi Bagian 2.4: t = (12500 * 2 * (1 - 0.1)) - 500 = 22000; saldo akhir = 100000 - 22000 = 78000.",
+    "initial_balance": 100000,
+    "product_id": "PROD-001",
+    "product_numeric_id": 1,
+    "unit_price": 12500,
+    "quantity": 2,
+    "discount_code": "DISC-COMBO10",
+    "discount_numeric_id": 1,
+    "discount_rate": 0.1,
+    "fixed_cut": 500,
+    "expected_bill": 22000,
+    "expected_final_balance": 78000,
+    "expected_metadata_vector": [1, 2, 1]
+  }
+}

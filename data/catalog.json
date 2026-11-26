@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "currency": "IDR",
+  "metadata_vector_layout": [
+    "product_numeric_id",
+    "quantity",
+    "discount_numeric_id"
+  ],
+  "products": [
+    {
+      "product_id": "PROD-001",
+      "numeric_id": 1,
+      "name": "Kopi Arabika Gayo 250g",
+      "unit_price": 12500,
+      "description": "Biji kopi sangrai medium untuk contoh perhitungan acuan."
+    },
+    {
+      "product_id": "PROD-002",
+      "numeric_id": 2,
+      "name": "Teh Hijau Melati 100g",
+      "unit_price": 8500,
+      "description": "Daun teh hijau kering beraroma melati."
+    },
+    {
+      "product_id": "PROD-003",
+      "numeric_id": 3,
+      "name": "Cokelat Hitam 70% 150g",
+      "unit_price": 25000,
+      "description": "Cokelat hitam batangan kakao lokal."
+    },
+    {
+      "product_id": "PROD-004",
+      "numeric_id": 4,
+      "name": "Madu Hutan Murni 500ml",
+      "unit_price": 65000,
+      "description": "Madu hutan asli tanpa pemanis tambahan."
+    },
+    {
+      "product_id": "PROD-005",
+      "numeric_id": 5,
+      "name": "Granola Oat Madu 400g",
+      "unit_price": 42000,
+      "description": "Campuran oat panggang, kacang almond, dan madu."
+    }
+  ],
+  "discounts": [
+    {
+      "discount_code": "NONE",
+      "numeric_id": 0,
+      "rate": 0.0,
+      "fixed_cut": 0,
+      "description": "Tanpa diskon (d = 0, k = 0)."
+    },
+    {
+      "discount_code": "DISC-COMBO10",
+      "numeric_id": 1,
+      "rate": 0.1,
+      "fixed_cut": 500,
+      "description": "Diskon kombinasi acuan: 10% + potongan tetap Rp500."
+    },
+    {
+      "discount_code": "DISC-PCT15",
+      "numeric_id": 2,
+      "rate": 0.15,
+      "fixed_cut": 0,
+      "description": "Diskon persentase murni 15% tanpa potongan tetap."
+    },
+    {
+      "discount_code": "DISC-FIX2000",
+      "numeric_id": 3,
+      "rate": 0.0,
+      "fixed_cut": 2000,
+      "description": "Potongan tetap murni Rp2.000 tanpa diskon persentase."
+    },
+    {
+      "discount_code": "DISC-VIP20",
+      "numeric_id": 4,
+      "rate": 0.2,
+      "fixed_cut": 1500,
+      "description": "Diskon kombinasi VIP: 20% + potongan tetap Rp1.500."
+    }
+  ]
+}

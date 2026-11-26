@@ -1,0 +1,7 @@
+{
+  "user_id": "alice",
+  "product_id": "PROD-001",
+  "discount_code": "DISC-COMBO10",
+  "quantity_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0UXVhbnRpdHkyQWxpY2UwMQ==",
+  "metadata_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0TWV0YWRhdGExXzJfMUFsaQ=="
+}

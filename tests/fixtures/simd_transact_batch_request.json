@@ -1,0 +1,14 @@
+{
+  "user_id": "alice",
+  "items": [
+    {
+      "product_id": "PROD-001",
+      "discount_code": "DISC-COMBO10"
+    },
+    {
+      "product_id": "PROD-003",
+      "discount_code": "DISC-PCT15"
+    }
+  ],
+  "quantities_ciphertext_b64": "XqEQBAQCAAA0AAAAAAAAAE1vY2tDaXBoZXJ0ZXh0U2ltZFF0eUJhdGNoMkFsaQ=="
+}

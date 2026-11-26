@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ACCOUNT_NOT_FOUND",
+    "message": "Account 'unknown_user' has not been activated."
+  }
+}
