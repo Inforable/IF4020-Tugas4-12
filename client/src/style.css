@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --ok: #1a7f37;
+  --fail: #cf222e;
+  --pending: #9a6700;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+}
+
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.muted {
+  opacity: 0.7;
+}
+
+.checks {
+  list-style: none;
+  padding: 0;
+}
+
+.checks li {
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.checks .label {
+  font-weight: 600;
+}
+
+.checks .detail {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  opacity: 0.8;
+  word-break: break-word;
+}
+
+.status-ok .label::before { content: '✔ '; color: var(--ok); }
+.status-fail .label::before { content: '✘ '; color: var(--fail); }
+.status-pending .label::before { content: '… '; color: var(--pending); }
