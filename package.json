@@ -8,7 +8,11 @@
   "scripts": {
     "server": "tsx server/src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "client": "vite --config client/vite.config.ts",
+    "client:build": "vite build --config client/vite.config.ts",
+    "client:preview": "vite preview --config client/vite.config.ts",
+    "typecheck:client": "tsc --noEmit -p client"
   },
   "dependencies": {
     "node-seal": "7.0.0"
@@ -17,6 +21,7 @@
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "vite": "8.3.8",
     "vitest": "^5.1.2"
   }
 }
