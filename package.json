@@ -15,7 +15,9 @@
     "typecheck:client": "tsc --noEmit -p client",
     "bench:perf": "tsx bench/perf.ts",
     "bench:accuracy": "tsx bench/accuracy.ts",
-    "bench:limits": "tsx bench/limits.ts"
+    "bench:limits": "tsx bench/limits.ts",
+    "bench:e2e": "tsx bench/e2e.ts",
+    "bench:all": "npm run bench:perf && npm run bench:accuracy && npm run bench:limits && npm run bench:e2e"
   },
   "dependencies": {
     "node-seal": "7.0.0"
