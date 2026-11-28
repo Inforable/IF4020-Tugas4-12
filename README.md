@@ -99,7 +99,8 @@ npm run bench:perf      # Keygen, kriptografi klien, evaluasi server, & ukuran a
 npm run bench:accuracy  # 5 rangkaian transaksi berurutan x 2 profil (acuan decimal.js)
 npm run bench:limits    # Uji batas standalone U07 (kedalaman perkalian) & U09 (relin key lain)
 npm run bench:e2e       # Skenario API U01-U06, U08, U10 + E2E latency Topup/Transact + sampel JSON
-npm run bench:all       # Jalankan keempat skrip di atas secara berurutan
+npm run bench:simd      # Uji kebenaran & benchmark perbandingan Bonus SIMD (2 & 8 tagihan vs sekuensial)
+npm run bench:all       # Jalankan keempat skrip wajib di atas secara berurutan
 ```
 
 Jumlah iterasi dapat diubah melalui environment variable `BENCH_WARMUP` dan `BENCH_RUNS` (contoh: `BENCH_RUNS=50 npm run bench:perf`). Seluruh data mentah CSV, ringkasan JSON, dan sampel payload tersimpan di folder [bench/results/](bench/results/):
@@ -108,3 +109,4 @@ Jumlah iterasi dapat diubah melalui environment variable `BENCH_WARMUP` dan `BEN
 - `accuracy-raw.csv`, `accuracy-summary.json`
 - `limits-u07.csv`, `limits-u09.csv`, `limits-summary.json`
 - `e2e-scenarios.csv`, `e2e-scenarios.json`, `e2e-perf-raw.csv`, `e2e-perf-summary.json`, `sample-json-payloads.json`
+- `simd-correctness.csv`, `simd-perf-raw.csv`, `simd-size-comparison.csv`, `simd-summary.json`

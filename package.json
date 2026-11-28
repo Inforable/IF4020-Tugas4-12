@@ -17,6 +17,7 @@
     "bench:accuracy": "tsx bench/accuracy.ts",
     "bench:limits": "tsx bench/limits.ts",
     "bench:e2e": "tsx bench/e2e.ts",
+    "bench:simd": "tsx bench/simd.ts",
     "bench:all": "npm run bench:perf && npm run bench:accuracy && npm run bench:limits && npm run bench:e2e"
   },
   "dependencies": {

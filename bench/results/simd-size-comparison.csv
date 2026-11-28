@@ -1,0 +1,5 @@
+profile_id,batch_size,simd_req_bin_bytes,simd_res_bin_bytes,simd_total_bin_bytes,simd_total_b64_bytes,simd_http_json_bytes,seq_req_bin_bytes,seq_res_bin_bytes,seq_total_bin_bytes,seq_total_b64_bytes,seq_http_json_bytes,bin_ratio_seq_over_simd,bin_savings_pct,b64_ratio_seq_over_simd,b64_savings_pct
+standard,2,353044,131200,484244,645664,645969,708208,262400,970608,1294152,2586084,2,50.11,2,50.11
+standard,8,353816,131200,485016,646692,647320,2828955,1049600,3878555,5171432,10345845,8,87.49,8,87.49
+high_precision,2,969054,497883,1466937,1955916,1956232,1938299,995888,2934187,3912256,7824520,2,50.01,2,50.01
+high_precision,8,969101,497860,1466961,1955952,1956593,7752336,3983207,11735543,15647412,31298279,8,87.5,8,87.5

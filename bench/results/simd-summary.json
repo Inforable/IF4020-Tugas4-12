@@ -1,0 +1,869 @@
+{
+  "metadata": {
+    "recorded_at": "2026-11-28T08:44:12.811Z",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "cpu_cores": 16,
+    "total_memory_gib": 7.66,
+    "node_version": "v24.19.0",
+    "library": {
+      "name": "node-seal",
+      "version": "7.0.0",
+      "upstream_seal_version": "4.1.2",
+      "import_variant": "node-seal/throws",
+      "scheme": "ckks",
+      "security_level_bits": 128,
+      "compression_mode": "zstd"
+    },
+    "percentile_method": "nearest-rank (ceil(0.95 * n), 1-based)"
+  },
+  "config": {
+    "warmup": 5,
+    "runs": 30,
+    "batch_sizes": [
+      2,
+      8
+    ]
+  },
+  "note": "SIMD packs all m quantities into 1 ciphertext (slots 0..m-1, remaining slots zero-padded). Sequential E2E calls POST /api/transact m times (which also persists metadata & updates balance in SQLite), while standalone server_eval compares pure bill evaluation directly.",
+  "all_slots_within_tolerance": true,
+  "all_capacity_checks_passed": true,
+  "capacity_checks": [
+    {
+      "profile_id": "standard",
+      "slot_capacity": 4096,
+      "empty_batch_status": 400,
+      "empty_batch_code": "BATCH_CAPACITY_EXCEEDED",
+      "overflow_batch_status": 400,
+      "overflow_batch_code": "BATCH_CAPACITY_EXCEEDED",
+      "passed": true
+    },
+    {
+      "profile_id": "high_precision",
+      "slot_capacity": 8192,
+      "empty_batch_status": 400,
+      "empty_batch_code": "BATCH_CAPACITY_EXCEEDED",
+      "overflow_batch_status": 400,
+      "overflow_batch_code": "BATCH_CAPACITY_EXCEEDED",
+      "passed": true
+    }
+  ],
+  "performance_comparison": [
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "layer": "server_eval",
+      "simd": {
+        "n": 30,
+        "min": 46.1629,
+        "median": 50.468,
+        "p95": 55.3194,
+        "max": 57.1854,
+        "mean": 50.459
+      },
+      "sequential": {
+        "n": 30,
+        "min": 95.3359,
+        "median": 104.7427,
+        "p95": 130.8391,
+        "max": 135.5758,
+        "mean": 106.6683
+      },
+      "speedup_median": 2.08,
+      "speedup_p95": 2.37
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "layer": "e2e_http",
+      "simd": {
+        "n": 30,
+        "min": 482.4635,
+        "median": 510.7699,
+        "p95": 545.8515,
+        "max": 563.9112,
+        "mean": 515.245
+      },
+      "sequential": {
+        "n": 30,
+        "min": 1046.0479,
+        "median": 1133.6132,
+        "p95": 1187.7351,
+        "max": 1190.1567,
+        "mean": 1130.7725
+      },
+      "speedup_median": 2.22,
+      "speedup_p95": 2.18
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "layer": "server_eval",
+      "simd": {
+        "n": 30,
+        "min": 46.3203,
+        "median": 49.7573,
+        "p95": 61.832,
+        "max": 77.9572,
+        "mean": 51.9624
+      },
+      "sequential": {
+        "n": 30,
+        "min": 395.5987,
+        "median": 435.5875,
+        "p95": 469.3694,
+        "max": 472.5236,
+        "mean": 433.1767
+      },
+      "speedup_median": 8.75,
+      "speedup_p95": 7.59
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "layer": "e2e_http",
+      "simd": {
+        "n": 30,
+        "min": 478.3512,
+        "median": 505.5139,
+        "p95": 548.2509,
+        "max": 562.0473,
+        "mean": 508.8402
+      },
+      "sequential": {
+        "n": 30,
+        "min": 4334.939,
+        "median": 4541.8701,
+        "p95": 4783.7791,
+        "max": 4911.4946,
+        "mean": 4559.6732
+      },
+      "speedup_median": 8.98,
+      "speedup_p95": 8.73
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "layer": "server_eval",
+      "simd": {
+        "n": 30,
+        "min": 129.6256,
+        "median": 137.6135,
+        "p95": 146.8629,
+        "max": 147.0359,
+        "mean": 137.8364
+      },
+      "sequential": {
+        "n": 30,
+        "min": 265.0491,
+        "median": 274.7999,
+        "p95": 290.9486,
+        "max": 297.4928,
+        "mean": 276.8332
+      },
+      "speedup_median": 2,
+      "speedup_p95": 1.98
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "layer": "e2e_http",
+      "simd": {
+        "n": 30,
+        "min": 1351.4435,
+        "median": 1404.0641,
+        "p95": 1435.996,
+        "max": 1449.594,
+        "mean": 1401.3929
+      },
+      "sequential": {
+        "n": 30,
+        "min": 3183.6988,
+        "median": 3304.1543,
+        "p95": 6154.3937,
+        "max": 7370.8912,
+        "mean": 3618.2732
+      },
+      "speedup_median": 2.35,
+      "speedup_p95": 4.29
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "layer": "server_eval",
+      "simd": {
+        "n": 30,
+        "min": 132.2829,
+        "median": 139.2511,
+        "p95": 162.0449,
+        "max": 179.8238,
+        "mean": 142.2852
+      },
+      "sequential": {
+        "n": 30,
+        "min": 1081.5169,
+        "median": 1129.8239,
+        "p95": 1185.4807,
+        "max": 1248.6362,
+        "mean": 1129.993
+      },
+      "speedup_median": 8.11,
+      "speedup_p95": 7.32
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "layer": "e2e_http",
+      "simd": {
+        "n": 30,
+        "min": 1394.8286,
+        "median": 1440.9226,
+        "p95": 1509.3498,
+        "max": 1514.5147,
+        "mean": 1446.6155
+      },
+      "sequential": {
+        "n": 30,
+        "min": 12761.7617,
+        "median": 13059.4814,
+        "p95": 16345.7504,
+        "max": 17130.763,
+        "mean": 13409.7685
+      },
+      "speedup_median": 9.06,
+      "speedup_p95": 10.83
+    }
+  ],
+  "size_comparison": [
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "simd_req_bin_bytes": 353044,
+      "simd_res_bin_bytes": 131200,
+      "simd_total_bin_bytes": 484244,
+      "simd_total_b64_bytes": 645664,
+      "simd_http_json_bytes": 645969,
+      "seq_req_bin_bytes": 708208,
+      "seq_res_bin_bytes": 262400,
+      "seq_total_bin_bytes": 970608,
+      "seq_total_b64_bytes": 1294152,
+      "seq_http_json_bytes": 2586084,
+      "bin_ratio_seq_over_simd": 2,
+      "bin_savings_pct": 50.11,
+      "b64_ratio_seq_over_simd": 2,
+      "b64_savings_pct": 50.11
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "simd_req_bin_bytes": 353816,
+      "simd_res_bin_bytes": 131200,
+      "simd_total_bin_bytes": 485016,
+      "simd_total_b64_bytes": 646692,
+      "simd_http_json_bytes": 647320,
+      "seq_req_bin_bytes": 2828955,
+      "seq_res_bin_bytes": 1049600,
+      "seq_total_bin_bytes": 3878555,
+      "seq_total_b64_bytes": 5171432,
+      "seq_http_json_bytes": 10345845,
+      "bin_ratio_seq_over_simd": 8,
+      "bin_savings_pct": 87.49,
+      "b64_ratio_seq_over_simd": 8,
+      "b64_savings_pct": 87.49
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "simd_req_bin_bytes": 969054,
+      "simd_res_bin_bytes": 497883,
+      "simd_total_bin_bytes": 1466937,
+      "simd_total_b64_bytes": 1955916,
+      "simd_http_json_bytes": 1956232,
+      "seq_req_bin_bytes": 1938299,
+      "seq_res_bin_bytes": 995888,
+      "seq_total_bin_bytes": 2934187,
+      "seq_total_b64_bytes": 3912256,
+      "seq_http_json_bytes": 7824520,
+      "bin_ratio_seq_over_simd": 2,
+      "bin_savings_pct": 50.01,
+      "b64_ratio_seq_over_simd": 2,
+      "b64_savings_pct": 50.01
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "simd_req_bin_bytes": 969101,
+      "simd_res_bin_bytes": 497860,
+      "simd_total_bin_bytes": 1466961,
+      "simd_total_b64_bytes": 1955952,
+      "simd_http_json_bytes": 1956593,
+      "seq_req_bin_bytes": 7752336,
+      "seq_res_bin_bytes": 3983207,
+      "seq_total_bin_bytes": 11735543,
+      "seq_total_b64_bytes": 15647412,
+      "seq_http_json_bytes": 31298279,
+      "bin_ratio_seq_over_simd": 8,
+      "bin_savings_pct": 87.5,
+      "b64_ratio_seq_over_simd": 8,
+      "b64_savings_pct": 87.5
+    }
+  ],
+  "correctness": [
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 0,
+      "slot_kind": "item",
+      "product_id": "PROD-001",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "2",
+      "ref_bill": "22000",
+      "decrypted_raw": 22000.00073362972,
+      "e_abs": "7.336297e-4",
+      "e_rel": "3.334681e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 1,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-PCT15",
+      "quantity": "3",
+      "ref_bill": "63750",
+      "decrypted_raw": 63750.00207548049,
+      "e_abs": "2.075480e-3",
+      "e_rel": "3.255656e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 2,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -3.030975204579575e-11,
+      "e_abs": "3.030975e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 3,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -2.4494425595961643e-12,
+      "e_abs": "2.449443e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 4,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 1.2552548100191656e-11,
+      "e_abs": "1.255255e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 2,
+      "slot_index": 5,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -4.368973004746549e-11,
+      "e_abs": "4.368973e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 0,
+      "slot_kind": "item",
+      "product_id": "PROD-001",
+      "discount_code": "NONE",
+      "quantity": "4",
+      "ref_bill": "50000",
+      "decrypted_raw": 50000.00163019588,
+      "e_abs": "1.630196e-3",
+      "e_rel": "3.260392e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 1,
+      "slot_kind": "item",
+      "product_id": "PROD-002",
+      "discount_code": "DISC-PCT15",
+      "quantity": "2",
+      "ref_bill": "14450",
+      "decrypted_raw": 14450.000471247884,
+      "e_abs": "4.712479e-4",
+      "e_rel": "3.261231e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 2,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-FIX2000",
+      "quantity": "1.5",
+      "ref_bill": "35500",
+      "decrypted_raw": 35500.00122190942,
+      "e_abs": "1.221909e-3",
+      "e_rel": "3.441998e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 3,
+      "slot_kind": "item",
+      "product_id": "PROD-004",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "2",
+      "ref_bill": "116500",
+      "decrypted_raw": 116500.00381306873,
+      "e_abs": "3.813069e-3",
+      "e_rel": "3.273020e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 4,
+      "slot_kind": "item",
+      "product_id": "PROD-005",
+      "discount_code": "DISC-VIP20",
+      "quantity": "2.5",
+      "ref_bill": "82500",
+      "decrypted_raw": 82500.00273706343,
+      "e_abs": "2.737063e-3",
+      "e_rel": "3.317653e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 5,
+      "slot_kind": "item",
+      "product_id": "PROD-002",
+      "discount_code": "NONE",
+      "quantity": "3.25",
+      "ref_bill": "27625",
+      "decrypted_raw": 27625.00090386689,
+      "e_abs": "9.038669e-4",
+      "e_rel": "3.271916e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 6,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "1",
+      "ref_bill": "22000",
+      "decrypted_raw": 22000.000734365145,
+      "e_abs": "7.343651e-4",
+      "e_rel": "3.338023e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 7,
+      "slot_kind": "item",
+      "product_id": "PROD-005",
+      "discount_code": "DISC-FIX2000",
+      "quantity": "0.5",
+      "ref_bill": "19000",
+      "decrypted_raw": 19000.000684848797,
+      "e_abs": "6.848488e-4",
+      "e_rel": "3.604467e-8",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 8,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -2.243668898636239e-11,
+      "e_abs": "2.243669e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 9,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 5.021624729174221e-11,
+      "e_abs": "5.021625e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 10,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -2.858969869551764e-11,
+      "e_abs": "2.858970e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "standard",
+      "batch_size": 8,
+      "slot_index": 11,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 1.0801008157595729e-10,
+      "e_abs": "1.080101e-10",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 0,
+      "slot_kind": "item",
+      "product_id": "PROD-001",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "2",
+      "ref_bill": "22000",
+      "decrypted_raw": 22000.00010013563,
+      "e_abs": "1.001356e-4",
+      "e_rel": "4.551620e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 1,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-PCT15",
+      "quantity": "3",
+      "ref_bill": "63750",
+      "decrypted_raw": 63750.00028370523,
+      "e_abs": "2.837052e-4",
+      "e_rel": "4.450278e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 2,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -4.2220962322405525e-13,
+      "e_abs": "4.222096e-13",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 3,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 6.959236768210422e-13,
+      "e_abs": "6.959237e-13",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 4,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 7.56479104078724e-12,
+      "e_abs": "7.564791e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 2,
+      "slot_index": 5,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 1.818200811609202e-12,
+      "e_abs": "1.818201e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 0,
+      "slot_kind": "item",
+      "product_id": "PROD-001",
+      "discount_code": "NONE",
+      "quantity": "4",
+      "ref_bill": "50000",
+      "decrypted_raw": 50000.00022259801,
+      "e_abs": "2.225980e-4",
+      "e_rel": "4.451960e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 1,
+      "slot_kind": "item",
+      "product_id": "PROD-002",
+      "discount_code": "DISC-PCT15",
+      "quantity": "2",
+      "ref_bill": "14450",
+      "decrypted_raw": 14450.000064364276,
+      "e_abs": "6.436428e-5",
+      "e_rel": "4.454275e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 2,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-FIX2000",
+      "quantity": "1.5",
+      "ref_bill": "35500",
+      "decrypted_raw": 35500.00016696668,
+      "e_abs": "1.669667e-4",
+      "e_rel": "4.703287e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 3,
+      "slot_kind": "item",
+      "product_id": "PROD-004",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "2",
+      "ref_bill": "116500",
+      "decrypted_raw": 116500.0005213478,
+      "e_abs": "5.213478e-4",
+      "e_rel": "4.475088e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 4,
+      "slot_kind": "item",
+      "product_id": "PROD-005",
+      "discount_code": "DISC-VIP20",
+      "quantity": "2.5",
+      "ref_bill": "82500",
+      "decrypted_raw": 82500.00037420433,
+      "e_abs": "3.742043e-4",
+      "e_rel": "4.535810e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 5,
+      "slot_kind": "item",
+      "product_id": "PROD-002",
+      "discount_code": "NONE",
+      "quantity": "3.25",
+      "ref_bill": "27625",
+      "decrypted_raw": 27625.000123012833,
+      "e_abs": "1.230128e-4",
+      "e_rel": "4.452953e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 6,
+      "slot_kind": "item",
+      "product_id": "PROD-003",
+      "discount_code": "DISC-COMBO10",
+      "quantity": "1",
+      "ref_bill": "22000",
+      "decrypted_raw": 22000.000100235193,
+      "e_abs": "1.002352e-4",
+      "e_rel": "4.556145e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 7,
+      "slot_kind": "item",
+      "product_id": "PROD-005",
+      "discount_code": "DISC-FIX2000",
+      "quantity": "0.5",
+      "ref_bill": "19000",
+      "decrypted_raw": 19000.00009344845,
+      "e_abs": "9.344845e-5",
+      "e_rel": "4.918339e-9",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 8,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": 1.0842569590738005e-11,
+      "e_abs": "1.084257e-11",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 9,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -1.6261715528305371e-12,
+      "e_abs": "1.626172e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 10,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -3.1261031598780786e-12,
+      "e_abs": "3.126103e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    },
+    {
+      "profile_id": "high_precision",
+      "batch_size": 8,
+      "slot_index": 11,
+      "slot_kind": "zero_padding",
+      "product_id": "",
+      "discount_code": "",
+      "quantity": "0",
+      "ref_bill": "0",
+      "decrypted_raw": -2.7935156844837513e-12,
+      "e_abs": "2.793516e-12",
+      "e_rel": "undefined",
+      "within_tolerance": true
+    }
+  ],
+  "samples": {
+    "simd_batch_8_standard": {
+      "request": {
+        "user_id": "simd_standard",
+        "items": [
+          {
+            "product_id": "PROD-001",
+            "discount_code": "NONE"
+          },
+          {
+            "product_id": "PROD-002",
+            "discount_code": "DISC-PCT15"
+          },
+          {
+            "product_id": "PROD-003",
+            "discount_code": "DISC-FIX2000"
+          },
+          {
+            "product_id": "PROD-004",
+            "discount_code": "DISC-COMBO10"
+          },
+          {
+            "product_id": "PROD-005",
+            "discount_code": "DISC-VIP20"
+          },
+          {
+            "product_id": "PROD-002",
+            "discount_code": "NONE"
+          },
+          {
+            "product_id": "PROD-003",
+            "discount_code": "DISC-COMBO10"
+          },
+          {
+            "product_id": "PROD-005",
+            "discount_code": "DISC-FIX2000"
+          }
+        ],
+        "quantities_ciphertext_b64": "XqEQBAECAAAYZgUAAAAAACi1L/2gYQAGAIzqDo79H1B3LhBg... (471756 chars)"
+      },
+      "response_status": 200,
+      "response": {
+        "user_id": "simd_standard",
+        "batch_size": 8,
+        "slot_capacity": 4096,
+        "bills_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+        "server_eval_ms": 47.39885499999218
+      }
+    }
+  }
+}
