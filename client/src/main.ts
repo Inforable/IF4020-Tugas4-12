@@ -1,7 +1,10 @@
+import { AccountManager } from './accounts';
 import { fetchCatalog, fetchHealth } from './api';
 import { CKKS_CONFIG, PROFILE_IDS } from './config';
 import { loadSeal } from './crypto/seal';
 import { API_BASE_URL } from './env';
+import { openAccountStore } from './storage/accountStore';
+import { mountAccountPanel } from './ui/accountPanel';
 
 const list = document.querySelector<HTMLUListElement>('#checks')!;
 
@@ -45,4 +48,12 @@ void check('Server /api/health', async () => {
 void check('Katalog /api/catalog', async () => {
   const catalog = await fetchCatalog();
   return `${catalog.products.length} produk, ${catalog.discounts.length} kode diskon (${catalog.currency})`;
+});
+
+const manager = new AccountManager(await openAccountStore(), CKKS_CONFIG.profiles);
+await manager.restoreSelection();
+mountAccountPanel(document.querySelector<HTMLElement>('#accounts')!, {
+  manager,
+  profileIds: PROFILE_IDS,
+  defaultProfileId: CKKS_CONFIG.default_profile,
 });

@@ -45,3 +45,89 @@ body {
 .status-ok .label::before { content: '✔ '; color: var(--ok); }
 .status-fail .label::before { content: '✘ '; color: var(--fail); }
 .status-pending .label::before { content: '… '; color: var(--pending); }
+
+.panel {
+  margin-top: 32px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.row input,
+.row select {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.small {
+  font-size: 0.85em;
+}
+
+.notice {
+  padding: 8px 12px;
+  border-left: 4px solid var(--pending);
+  background: color-mix(in srgb, var(--pending) 10%, transparent);
+}
+
+.current {
+  font-weight: 600;
+}
+
+.status {
+  min-height: 1.4em;
+}
+
+.status-ok.status {
+  color: var(--ok);
+}
+
+.status-fail.status {
+  color: var(--fail);
+}
+
+.status-pending.status {
+  color: var(--pending);
+}
+
+.accounts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.accounts th,
+.accounts td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.accounts .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.accounts .is-current {
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+
+@media (max-width: 560px) {
+  .accounts thead {
+    display: none;
+  }
+  .accounts tr {
+    display: block;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .accounts td {
+    display: block;
+    border: 0;
+    padding: 2px 0;
+  }
+}

@@ -21,15 +21,42 @@ export interface CkksContext {
 
 export async function createContext(profile: CkksProfile): Promise<CkksContext> {
   const seal = await loadSeal();
-  const owned = new Scope();
-  try {
+  return buildContext(seal, profile, (owned) => {
     const parms = owned.own(new seal.EncryptionParameters(seal.SchemeType.ckks));
     parms.setPolyModulusDegree(profile.poly_modulus_degree);
     const coeffModulus = owned.own(
       seal.CoeffModulus.Create(profile.poly_modulus_degree, Int32Array.from(profile.coeff_modulus_bits)),
     );
     parms.setCoeffModulus(coeffModulus);
+    return parms;
+  });
+}
 
+export async function createContextFromParams(paramsBytes: Uint8Array, profile: CkksProfile): Promise<CkksContext> {
+  const seal = await loadSeal();
+  return buildContext(seal, profile, (owned) => {
+    const parms = owned.own(new seal.EncryptionParameters(seal.SchemeType.ckks));
+    try {
+      parms.loadFromArray(paramsBytes);
+    } catch {
+      throw new Error('params.bin bukan EncryptionParameters SEAL yang valid.');
+    }
+    if (parms.scheme() !== seal.SchemeType.ckks) throw new Error('params.bin bukan parameter skema CKKS.');
+    if (parms.saveToBase64(seal.ComprModeType.zstd) !== profile.parms_b64_zstd) {
+      throw new Error(`params.bin tidak cocok dengan profil "${profile.profile_id}".`);
+    }
+    return parms;
+  });
+}
+
+function buildContext(
+  seal: Seal,
+  profile: CkksProfile,
+  makeParms: (owned: Scope) => EncryptionParameters,
+): CkksContext {
+  const owned = new Scope();
+  try {
+    const parms = makeParms(owned);
     const context = owned.own(new seal.SEALContext(parms, true, seal.SecLevelType.tc128));
     const maxChainIndex = verifyContext(context, profile.profile_id);
 
