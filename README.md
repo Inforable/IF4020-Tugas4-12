@@ -28,7 +28,7 @@ Konfigurasi parameter dipisahkan dari logika aplikasi di [config/ckks-profiles.j
 |---|---|---|
 | Derajat polinomial ($N$) | `8192` (`4096` slot SIMD) | `16384` (`8192` slot SIMD) |
 | Rantai modulus (`coeff_modulus_bits`) | `[60, 45, 45, 60]` (210 bit $\le$ 218) | `[60, 50, 50, 50, 60]` (270 bit $\le$ 438) |
-| Faktor skala ($\Delta = 2^{\text{scale\_bits}}$) | $2^{45}$ | $2^{50}$ |
+| Faktor skala ($\Delta$, `scale_bits`) | $2^{45}$ | $2^{50}$ |
 | Kedalaman perkalian maksimum | `2` | `3` |
 | Toleransi galat uang | `0.5` IDR | `0.01` IDR |
 | Toleransi pembulatan ID metadata | `0.25` | `0.10` |
