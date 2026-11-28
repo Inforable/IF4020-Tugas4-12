@@ -1,0 +1,12 @@
+profile_id,mode,depth,chain_index_before,chain_index_after,log2_scale_after,ref_value,decrypted_raw,e_abs,within_tolerance,status,error_message
+standard,with_rescale,0,2,2,45,1.5,1.4999999999770819,2.291810e-11,true,OK,
+standard,with_rescale,1,2,1,45,2.25,2.250000000034113,3.411300e-11,true,OK,
+standard,with_rescale,2,1,0,45,3.375,3.375000000056331,5.633100e-11,true,OK,
+standard,with_rescale,3,0,,90,5.0625,,N/A,false,SEAL_ERROR,std::invalid_argument scale out of bounds
+standard,forced_no_rescale_at_level0,3,0,,90,5.0625,,N/A,false,SEAL_ERROR,std::invalid_argument scale out of bounds
+high_precision,with_rescale,0,3,3,50,1.5,1.5000000000035623,3.562300e-12,true,OK,
+high_precision,with_rescale,1,3,2,50,2.25,2.2500000000051834,5.183400e-12,true,OK,
+high_precision,with_rescale,2,2,1,50,3.375,3.3750000000022053,2.205300e-12,true,OK,
+high_precision,with_rescale,3,1,0,50,5.0625,5.062500000002959,2.959000e-12,true,OK,
+high_precision,with_rescale,4,0,,100,7.59375,,N/A,false,SEAL_ERROR,std::invalid_argument scale out of bounds
+high_precision,forced_no_rescale_at_level0,4,0,,100,7.59375,,N/A,false,SEAL_ERROR,std::invalid_argument scale out of bounds
