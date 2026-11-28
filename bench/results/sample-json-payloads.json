@@ -1,0 +1,111 @@
+{
+  "metadata": {
+    "recorded_at": "2026-11-28T05:10:53.307Z",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "cpu_cores": 16,
+    "total_memory_gib": 7.66,
+    "node_version": "v24.19.0",
+    "library": {
+      "name": "node-seal",
+      "version": "7.0.0",
+      "upstream_seal_version": "4.1.2",
+      "import_variant": "node-seal/throws",
+      "scheme": "ckks",
+      "security_level_bits": 128,
+      "compression_mode": "zstd"
+    },
+    "percentile_method": "nearest-rank (ceil(0.95 * n), 1-based)"
+  },
+  "note": "Base64 ciphertext strings are truncated for readability in report tables; actual byte lengths are shown in parentheses.",
+  "samples": {
+    "activate": {
+      "request": {
+        "user_id": "alice",
+        "profile_id": "standard",
+        "scale_bits": 45,
+        "ckks_params_b64": "XqEQBAECAABWAAAAAAAAACi1L/0gie0BAIQCAgAgAAQAXqEQ... (116 chars)",
+        "public_key_b64": "XqEQBAECAABrbAcAAAAAACi1L/2gYQAIAKzqDm79X1B3LhBg... (648676 chars)",
+        "relin_key_b64": "XqEQBAECAADNSRYAAAAAACi1L/2ggwEYAAzqDr75n0h3LhBg... (1947580 chars)",
+        "initial_balance_ciphertext_b64": "XqEQBAECAADzYgUAAAAAACi1L/2gYQAGAMzpDo79H0p3LhBg... (470684 chars)"
+      },
+      "response_status": 201,
+      "response": {
+        "status": "activated",
+        "user_id": "alice",
+        "profile_id": "standard",
+        "scale_bits": 45,
+        "balance_ciphertext_b64": "XqEQBAECAADzYgUAAAAAACi1L/2gYQAGAMzpDo79H0p3LhBg... (470684 chars)",
+        "activated_at": "2026-11-28T05:10:54.991Z"
+      }
+    },
+    "check_balance": {
+      "request": "GET /api/check-balance?user_id=alice",
+      "response_status": 200,
+      "response": {
+        "user_id": "alice",
+        "scale_bits": 45,
+        "balance_ciphertext_b64": "XqEQBAECAADzYgUAAAAAACi1L/2gYQAGAMzpDo79H0p3LhBg... (470684 chars)"
+      }
+    },
+    "topup": {
+      "request": {
+        "user_id": "alice",
+        "amount_ciphertext_b64": "XqEQBAECAAD6YgUAAAAAACi1L/2gYQAGAPzqDo79n1N3LhBg... (470692 chars)"
+      },
+      "response_status": 200,
+      "response": {
+        "user_id": "alice",
+        "balance_ciphertext_b64": "XqEQBAECAABrZwUAAAAAACi1L/2gYQAGAFzrDo79n1Z3LhBg... (472208 chars)",
+        "server_eval_ms": 0.5917289999997593
+      }
+    },
+    "transact": {
+      "request": {
+        "user_id": "alice",
+        "product_id": "PROD-001",
+        "discount_code": "DISC-COMBO10",
+        "quantity_ciphertext_b64": "XqEQBAECAAAIZQUAAAAAACi1L/2gYQAGAPTqDo79X1N3LhBg... (471392 chars)",
+        "metadata_ciphertext_b64": "XqEQBAECAAD2ZgUAAAAAACi1L/2gYQAGAFTpDo79X0Z3LhBg... (472052 chars)"
+      },
+      "response_status": 201,
+      "response": {
+        "tx_id": "tx_e2defaeb1777403583c09322e02d24ee",
+        "user_id": "alice",
+        "bill_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+        "balance_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+        "created_at": "2026-11-28T05:10:56.669Z",
+        "server_eval_ms": 74.11027600000034
+      }
+    },
+    "get_transact": {
+      "request": "GET /api/get-transact?user_id=alice",
+      "response_status": 200,
+      "response": {
+        "user_id": "alice",
+        "transactions": [
+          {
+            "tx_id": "tx_e2defaeb1777403583c09322e02d24ee",
+            "metadata_ciphertext_b64": "XqEQBAECAAD2ZgUAAAAAACi1L/2gYQAGAFTpDo79X0Z3LhBg... (472052 chars)",
+            "bill_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+            "created_at": "2026-11-28T05:10:56.669Z"
+          },
+          {
+            "tx_id": "tx_799a1ef283244457bd3c1bdf31674d5f",
+            "metadata_ciphertext_b64": "XqEQBAECAAB5YwUAAAAAACi1L/2gYQAGAATsDo7931t3LhBg... (470860 chars)",
+            "bill_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+            "created_at": "2026-11-28T05:10:57.333Z"
+          },
+          {
+            "tx_id": "tx_7f19a8ca14ae47ab9e4e93c78321c9fb",
+            "metadata_ciphertext_b64": "XqEQBAECAAARYwUAAAAAACi1L/2gYQAGAMTqDo7931F3LhBg... (470724 chars)",
+            "bill_ciphertext_b64": "XqEQBAECAACAAAIAAAAAACi1L/2gYQACAAAAEHYU7lzaP/Mq... (174936 chars)",
+            "created_at": "2026-11-28T05:10:57.919Z"
+          }
+        ]
+      }
+    }
+  }
+}

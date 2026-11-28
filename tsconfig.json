@@ -9,5 +9,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["server", "tests"]
+  "include": ["server", "tests", "bench"]
 }

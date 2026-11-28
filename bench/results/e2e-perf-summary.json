@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "recorded_at": "2026-11-28T05:10:53.307Z",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "cpu_cores": 16,
+    "total_memory_gib": 7.66,
+    "node_version": "v24.19.0",
+    "library": {
+      "name": "node-seal",
+      "version": "7.0.0",
+      "upstream_seal_version": "4.1.2",
+      "import_variant": "node-seal/throws",
+      "scheme": "ckks",
+      "security_level_bits": 128,
+      "compression_mode": "zstd"
+    },
+    "percentile_method": "nearest-rank (ceil(0.95 * n), 1-based)"
+  },
+  "config": {
+    "warmup": 5,
+    "runs": 30
+  },
+  "e2e_performance": [
+    {
+      "profile_id": "standard",
+      "operation": "topup_e2e",
+      "stats": {
+        "n": 30,
+        "min": 441.1764,
+        "median": 466.8575,
+        "p95": 515.6904,
+        "max": 524.1147,
+        "mean": 473.0868
+      }
+    },
+    {
+      "profile_id": "standard",
+      "operation": "transact_e2e",
+      "stats": {
+        "n": 30,
+        "min": 521.0637,
+        "median": 563.403,
+        "p95": 1166.2395,
+        "max": 1246.8432,
+        "mean": 627.0805
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "operation": "topup_e2e",
+      "stats": {
+        "n": 30,
+        "min": 1292.8502,
+        "median": 1349.3042,
+        "p95": 1497.6194,
+        "max": 1564.3348,
+        "mean": 1375.1806
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "operation": "transact_e2e",
+      "stats": {
+        "n": 30,
+        "min": 1557.38,
+        "median": 2074.1286,
+        "p95": 5781.9119,
+        "max": 7229.6387,
+        "mean": 2899.2177
+      }
+    }
+  ]
+}
