@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "recorded_at": "2026-11-28T05:10:53.307Z",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "cpu_cores": 16,
+    "total_memory_gib": 7.66,
+    "node_version": "v24.19.0",
+    "library": {
+      "name": "node-seal",
+      "version": "7.0.0",
+      "upstream_seal_version": "4.1.2",
+      "import_variant": "node-seal/throws",
+      "scheme": "ckks",
+      "security_level_bits": 128,
+      "compression_mode": "zstd"
+    },
+    "percentile_method": "nearest-rank (ceil(0.95 * n), 1-based)"
+  },
+  "note": "U07 and U09 are standalone cryptographic limit tests recorded in limits-summary.json.",
+  "scenarios": [
+    {
+      "id": "U01",
+      "category": "Aktivasi dan saldo awal",
+      "input": "user_id=alice, profile=standard, initial_balance=Enc(0)",
+      "steps": "POST /api/activate -> GET /api/check-balance?user_id=alice -> decrypt di klien",
+      "expected": "HTTP 201 & 200; |decrypted - 0| <= 0.5",
+      "actual": "HTTP 201 & 200; decrypted=-8.595003e-11 (e_abs=8.5950e-11)",
+      "passed": true
+    },
+    {
+      "id": "U04",
+      "category": "Topup berulang (bulat & desimal)",
+      "input": "user_id=alice, topup1=100000, topup2=12500.75",
+      "steps": "POST /api/topup (100000) -> POST /api/topup (12500.75) -> decrypt saldo",
+      "expected": "HTTP 200; ref=112500.75, e_abs <= 0.5",
+      "actual": "HTTP 200 & 200; decrypted=112500.750000 (e_abs=0.0000e+0)",
+      "passed": true
+    },
+    {
+      "id": "U05",
+      "category": "Transaksi dan riwayat",
+      "input": "3 transaksi: DISC-COMBO10 (22000), DISC-PCT15 (21250), DISC-FIX2000 (15000)",
+      "steps": "3x POST /api/transact -> GET /api/get-transact -> decrypt tagihan, saldo, metadata",
+      "expected": "HTTP 201 & 200; 3 riwayat pulih; ref_bal=54250.75, e_abs <= 0.5",
+      "actual": "tx_count=3, meta_ok=true, max_bill_e_abs=7.3220e-4, final_bal=54250.748019 (e_abs=1.9808e-3)",
+      "passed": true
+    },
+    {
+      "id": "U02",
+      "category": "Persistensi kunci dan sesi",
+      "input": "Ekspor params.bin, secret.key, public.key, relin.key; restart server SQLite",
+      "steps": "Export kunci -> close server -> start server baru di DB sama -> impor kunci -> CheckBalance & GetTransact",
+      "expected": "Saldo (54250.75) & 3 riwayat tetap bisa didekripsi tanpa keygen baru",
+      "actual": "HTTP 200/200; decrypted=54250.748019 (e_abs=1.9808e-3), tx_count=3",
+      "passed": true
+    },
+    {
+      "id": "U03",
+      "category": "Isolasi antarpengguna",
+      "input": "2 akun berbeda (alice & bob) dengan pasangan kunci masing-masing",
+      "steps": "Activate & Topup bob=50000 -> coba dekripsi ciphertext saldo alice memakai sk_bob",
+      "expected": "Saldo bob ~50000; dekripsi ciphertext alice dengan sk_bob tidak memulihkan 54250.75",
+      "actual": "bob_bal=50000.0000; bob_decrypt(alice_ct)=-6.5480e+5 (e_abs=7.0906e+5)",
+      "passed": true
+    },
+    {
+      "id": "U06",
+      "category": "Saldo tidak mencukupi",
+      "input": "user_id=bob (saldo 50000), beli PROD-004 x2 (tagihan 130000)",
+      "steps": "POST /api/transact -> decrypt saldo -> cek ambang saldo negatif di klien",
+      "expected": "HTTP 201; saldo ~ -80000; terdeteksi negatif (< -0.5)",
+      "actual": "HTTP 201; decrypted=-80000.004242 (e_abs=4.2415e-3), negative_detected=true",
+      "passed": true
+    },
+    {
+      "id": "U08",
+      "category": "Muatan dan ciphertext tidak valid",
+      "input": "JSON rusak, Base64 invalid, biner non-SEAL; lalu ciphertext valid tersubstitusi Enc(777)",
+      "steps": "Kirim 3 payload invalid -> verifikasi DB tak berubah -> kirim ciphertext valid pengganti",
+      "expected": "3 payload invalid -> HTTP 400 & saldo tidak berubah; ciphertext valid pengganti diterima (200) karena CKKS tanpa autentikasi",
+      "actual": "status=[400,400,400], db_unchanged=true; substituted_ct status=200 (bal=55027.7480)",
+      "passed": true
+    },
+    {
+      "id": "U10",
+      "category": "Akun belum aktif",
+      "input": "user_id=ghost_user (belum pernah Activate)",
+      "steps": "Panggil CheckBalance, Topup, dan Transact untuk ghost_user",
+      "expected": "Ketiga layanan mengembalikan HTTP 404 ACCOUNT_NOT_FOUND",
+      "actual": "status CheckBalance=404, Topup=404, Transact=404",
+      "passed": true
+    }
+  ]
+}

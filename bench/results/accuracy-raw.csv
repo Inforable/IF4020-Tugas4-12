@@ -1,0 +1,67 @@
+profile_id,chain_id,step_index,operation,detail,balance_chain_index,ref_balance,decrypted_balance_raw,balance_e_abs,balance_e_rel,balance_within_tol,negative_detected,ref_bill,decrypted_bill_raw,bill_e_abs,bill_e_rel,bill_within_tol,metadata_recovered
+standard,S1,1,Activate,initial_balance=0,2,0,-1.6929710359735466e-11,1.692971e-11,undefined,true,false,,,,,,
+standard,S1,2,Topup,amount=100000,2,100000,100000,0.000000e+0,0.000000e+0,true,false,,,,,,
+standard,S1,3,Transact,PROD-001 x2 (DISC-COMBO10),0,78000,77999.99926532008,7.346799e-4,9.418973e-9,true,false,22000,22000.00073467991,7.346799e-4,3.339454e-8,true,true
+standard,S1,4,Transact,PROD-002 x3 (NONE),0,52500,52499.998434143024,1.565857e-3,2.982585e-8,true,false,25500,25500.000831177058,8.311771e-4,3.259518e-8,true,true
+standard,S1,5,Transact,PROD-003 x1 (NONE),0,27500,27499.99762048573,2.379514e-3,8.652779e-8,true,false,25000,25000.000813657294,8.136573e-4,3.254629e-8,true,true
+standard,S2,1,Activate,initial_balance=0,2,0,-1.0948568574899943e-10,1.094857e-10,undefined,true,false,,,,,,
+standard,S2,2,Topup,amount=50000.75,2,50000.75,50000.74999999986,1.400000e-10,2.799958e-15,true,false,,,,,,
+standard,S2,3,Topup,amount=12500.25,2,62501,62500.999999999796,2.040000e-10,3.263948e-15,true,false,,,,,,
+standard,S2,4,Transact,PROD-003 x1 (DISC-PCT15),0,41251,41250.99930971734,6.902827e-4,1.673372e-8,true,false,21250,21250.00069028246,6.902825e-4,3.248388e-8,true,true
+standard,S2,5,Topup,amount=3333.33,0,44584.33,44584.329309717345,6.902827e-4,1.548263e-8,true,false,,,,,,
+standard,S2,6,Transact,PROD-005 x1 (DISC-PCT15),0,8884.33,8884.32814771629,1.852284e-3,2.084888e-7,true,false,35700,35700.00116200106,1.162001e-3,3.254905e-8,true,true
+standard,S3,1,Activate,initial_balance=0,2,0,4.169596687160885e-11,4.169597e-11,undefined,true,false,,,,,,
+standard,S3,2,Topup,amount=250000,2,250000,250000.00000000012,1.200000e-10,4.800000e-16,true,false,,,,,,
+standard,S3,3,Transact,PROD-004 x1 (DISC-VIP20),0,199500,199499.9983056474,1.694353e-3,8.492995e-9,true,false,50500,50500.001694352715,1.694353e-3,3.355154e-8,true,true
+standard,S3,4,Transact,PROD-001 x4 (DISC-FIX2000),0,151500,151499.99667818914,3.321811e-3,2.192614e-8,true,false,48000,48000.001627458274,1.627458e-3,3.390538e-8,true,true
+standard,S3,5,Transact,PROD-002 x2 (NONE),0,134500,134499.99612365162,3.876348e-3,2.882043e-8,true,false,17000,17000.000554537517,5.545375e-4,3.261985e-8,true,true
+standard,S3,6,Topup,amount=75000.5,0,209500.5,209500.49612365162,3.876348e-3,1.850281e-8,true,false,,,,,,
+standard,S3,7,Transact,PROD-005 x2 (DISC-COMBO10),0,134400.5,134400.4936573187,6.342681e-3,4.719239e-8,true,false,75100,75100.0024663329,2.466333e-3,3.284065e-8,true,true
+standard,S3,8,Transact,PROD-003 x3 (DISC-PCT15),0,70650.5,70650.49158295791,8.417042e-3,1.191363e-7,true,false,63750,63750.00207436081,2.074361e-3,3.253899e-8,true,true
+standard,S3,9,Transact,PROD-001 x1 (DISC-FIX2000),0,60150.5,60150.491175487,8.824513e-3,1.467072e-7,true,false,10500,10500.000407470925,4.074709e-4,3.880675e-8,true,true
+standard,S3,10,Topup,amount=10000,0,70150.5,70150.49117548703,8.824513e-3,1.257940e-7,true,false,,,,,,
+standard,S4,1,Activate,initial_balance=0,2,0,3.132634395859829e-11,3.132634e-11,undefined,true,false,,,,,,
+standard,S4,2,Topup,amount=120000,2,120000,120000.00000000003,3.000000e-11,2.500000e-16,true,false,,,,,,
+standard,S4,3,Transact,PROD-001 x1.5 (NONE),0,101250,101249.9993892085,6.107915e-4,6.032509e-9,true,false,18750,18750.000610791536,6.107915e-4,3.257555e-8,true,true
+standard,S4,4,Transact,PROD-004 x0.5 (DISC-COMBO10),0,72500,72499.99843343056,1.566569e-3,2.160785e-8,true,false,28750,28750.000955777927,9.557779e-4,3.324445e-8,true,true
+standard,S4,5,Transact,PROD-005 x1.25 (DISC-VIP20),0,32000,31999.997063659666,2.936340e-3,9.176064e-8,true,false,40500,40500.00136977091,1.369771e-3,3.382150e-8,true,true
+standard,S4,6,Transact,PROD-002 x2.5 (DISC-FIX2000),0,12750,12749.996371095633,3.628904e-3,2.846200e-7,true,false,19250,19250.000692564034,6.925640e-4,3.597735e-8,true,true
+standard,S5,1,Activate,initial_balance=0,2,0,6.64889069479367e-11,6.648891e-11,undefined,true,false,,,,,,
+standard,S5,2,Topup,amount=22000,2,22000,22000.000000000044,4.400000e-11,2.000000e-15,true,false,,,,,,
+standard,S5,3,Transact,PROD-001 x2 (DISC-COMBO10),0,0,-0.0007324443929913358,7.324444e-4,undefined,true,false,22000,22000.000732444438,7.324444e-4,3.329293e-8,true,true
+standard,S5,4,Transact,PROD-003 x2 (NONE),0,-50000,-50000.0023633462,2.363346e-3,4.726692e-8,true,true,50000,50000.0016309018,1.630902e-3,3.261804e-8,true,true
+standard,S5,5,Transact,PROD-002 x1 (DISC-FIX2000),0,-56500,-56500.00263991444,2.639914e-3,4.672415e-8,true,true,6500,6500.000276568251,2.765683e-4,4.254896e-8,true,true
+standard,S5,6,Topup,amount=100000,0,43500,43499.99736008559,2.639914e-3,6.068769e-8,true,false,,,,,,
+high_precision,S1,1,Activate,initial_balance=0,3,0,3.0598341549301446e-12,3.059834e-12,undefined,true,false,,,,,,
+high_precision,S1,2,Topup,amount=100000,3,100000,100000,0.000000e+0,0.000000e+0,true,false,,,,,,
+high_precision,S1,3,Transact,PROD-001 x2 (DISC-COMBO10),1,78000,77999.99989971935,1.002807e-4,1.285649e-9,true,false,22000,22000.000100280653,1.002807e-4,4.558212e-9,true,true
+high_precision,S1,4,Transact,PROD-002 x3 (NONE),1,52500,52499.99978606272,2.139373e-4,4.074996e-9,true,false,25500,25500.000113656628,1.136566e-4,4.457123e-9,true,true
+high_precision,S1,5,Transact,PROD-003 x1 (NONE),1,27500,27499.999674769548,3.252305e-4,1.182656e-8,true,false,25000,25000.000111293164,1.112932e-4,4.451727e-9,true,true
+high_precision,S2,1,Activate,initial_balance=0,3,0,2.076953590584566e-12,2.076954e-12,undefined,true,false,,,,,,
+high_precision,S2,2,Topup,amount=50000.75,3,50000.75,50000.75000000001,1.000000e-11,1.999970e-16,true,false,,,,,,
+high_precision,S2,3,Topup,amount=12500.25,3,62501,62501,0.000000e+0,0.000000e+0,true,false,,,,,,
+high_precision,S2,4,Transact,PROD-003 x1 (DISC-PCT15),1,41251,41250.99990532219,9.467781e-5,2.295164e-9,true,false,21250,21250.000094677816,9.467782e-5,4.455427e-9,true,true
+high_precision,S2,5,Topup,amount=3333.33,1,44584.33,44584.329905322185,9.467782e-5,2.123567e-9,true,false,,,,,,
+high_precision,S2,6,Transact,PROD-005 x1 (DISC-PCT15),1,8884.33,8884.32974647997,2.535200e-4,2.853564e-8,true,false,35700,35700.00015884222,1.588422e-4,4.449362e-9,true,true
+high_precision,S3,1,Activate,initial_balance=0,3,0,4.1810220204255675e-12,4.181022e-12,undefined,true,false,,,,,,
+high_precision,S3,2,Topup,amount=250000,3,250000,250000,0.000000e+0,0.000000e+0,true,false,,,,,,
+high_precision,S3,3,Transact,PROD-004 x1 (DISC-VIP20),1,199500,199499.99976867967,2.313203e-4,1.159500e-9,true,false,50500,50500.000231320344,2.313203e-4,4.580601e-9,true,true
+high_precision,S3,4,Transact,PROD-001 x4 (DISC-FIX2000),1,151500,151499.99954604736,4.539526e-4,2.996387e-9,true,false,48000,48000.00022263228,2.226323e-4,4.638173e-9,true,true
+high_precision,S3,5,Transact,PROD-002 x2 (NONE),1,134500,134499.99947027452,5.297255e-4,3.938479e-9,true,false,17000,17000.000075772856,7.577286e-5,4.457227e-9,true,true
+high_precision,S3,6,Topup,amount=75000.5,1,209500.5,209500.49947027452,5.297255e-4,2.528517e-9,true,false,,,,,,
+high_precision,S3,7,Transact,PROD-005 x2 (DISC-COMBO10),1,134400.5,134400.49913368712,8.663129e-4,6.445756e-9,true,false,75100,75100.0003365874,3.365874e-4,4.481856e-9,true,true
+high_precision,S3,8,Transact,PROD-003 x3 (DISC-PCT15),1,70650.5,70650.49884969744,1.150303e-3,1.628159e-8,true,false,63750,63750.000283989706,2.839897e-4,4.454740e-9,true,true
+high_precision,S3,9,Transact,PROD-001 x1 (DISC-FIX2000),1,60150.5,60150.49879400524,1.205995e-3,2.004962e-8,true,false,10500,10500.000055692195,5.569220e-5,5.304019e-9,true,true
+high_precision,S3,10,Topup,amount=10000,1,70150.5,70150.49879400524,1.205995e-3,1.719153e-8,true,false,,,,,,
+high_precision,S4,1,Activate,initial_balance=0,3,0,3.4372805385138827e-12,3.437281e-12,undefined,true,false,,,,,,
+high_precision,S4,2,Topup,amount=120000,3,120000,120000,0.000000e+0,0.000000e+0,true,false,,,,,,
+high_precision,S4,3,Transact,PROD-001 x1.5 (NONE),1,101250,101249.99991648021,8.351979e-5,8.248868e-10,true,false,18750,18750.00008351978,8.351978e-5,4.454388e-9,true,true
+high_precision,S4,4,Transact,PROD-004 x0.5 (DISC-COMBO10),1,72500,72499.99978637643,2.136236e-4,2.946532e-9,true,false,28750,28750.000130103806,1.301038e-4,4.525350e-9,true,true
+high_precision,S4,5,Transact,PROD-005 x1.25 (DISC-VIP20),1,32000,31999.9995993482,4.006518e-4,1.252037e-8,true,false,40500,40500.000187028214,1.870282e-4,4.617981e-9,true,true
+high_precision,S4,6,Transact,PROD-002 x2.5 (DISC-FIX2000),1,12750,12749.999504699354,4.953006e-4,3.884711e-8,true,false,19250,19250.00009464885,9.464885e-5,4.916823e-9,true,true
+high_precision,S5,1,Activate,initial_balance=0,3,0,1.357994496437606e-12,1.357994e-12,undefined,true,false,,,,,,
+high_precision,S5,2,Topup,amount=22000,3,22000,22000.00000000001,1.000000e-11,4.545455e-16,true,false,,,,,,
+high_precision,S5,3,Transact,PROD-001 x2 (DISC-COMBO10),1,0,-0.0001001406546458928,1.001407e-4,undefined,true,false,22000,22000.000100140664,1.001407e-4,4.551848e-9,true,true
+high_precision,S5,4,Transact,PROD-003 x2 (NONE),1,-50000,-50000.00032269904,3.226990e-4,6.453981e-9,true,true,50000,50000.00022255839,2.225584e-4,4.451168e-9,true,true
+high_precision,S5,5,Transact,PROD-002 x1 (DISC-FIX2000),1,-56500,-56500.00036051908,3.605191e-4,6.380869e-9,true,true,6500,6500.00003782004,3.782004e-5,5.818468e-9,true,true
+high_precision,S5,6,Topup,amount=100000,1,43500,43499.99963948092,3.605191e-4,8.287795e-9,true,false,,,,,,

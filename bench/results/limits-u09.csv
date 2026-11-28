@@ -1,0 +1,5 @@
+profile_id,case_name,ref_value,decrypted_raw,e_abs,e_rel,within_tolerance,threw_error,error_message,observed_behavior
+standard,control_matching_rkA,25000,24999.99999960907,3.909300e-7,1.563720e-11,true,false,,Decryption matches reference value within tolerance.
+standard,u09_mismatched_rkB,25000,-27107005407620334000,2.710701e+19,1.084280e+15,false,false,,No exception thrown; relinearization with mismatched key silently corrupted ciphertext so decrypted value diverges drastically from reference.
+high_precision,control_matching_rkA,25000,24999.999999994077,5.923000e-9,2.369200e-13,true,false,,Decryption matches reference value within tolerance.
+high_precision,u09_mismatched_rkB,25000,-2.6167213916455866e+34,2.616721e+34,1.046689e+30,false,false,,No exception thrown; relinearization with mismatched key silently corrupted ciphertext so decrypted value diverges drastically from reference.

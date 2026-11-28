@@ -1,0 +1,562 @@
+{
+  "metadata": {
+    "recorded_at": "2026-11-28T04:55:17.949Z",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "cpu_cores": 16,
+    "total_memory_gib": 7.66,
+    "node_version": "v24.19.0",
+    "library": {
+      "name": "node-seal",
+      "version": "7.0.0",
+      "upstream_seal_version": "4.1.2",
+      "import_variant": "node-seal/throws",
+      "scheme": "ckks",
+      "security_level_bits": 128,
+      "compression_mode": "zstd"
+    },
+    "percentile_method": "nearest-rank (ceil(0.95 * n), 1-based)"
+  },
+  "config": {
+    "warmup": 5,
+    "runs": 30
+  },
+  "performance": [
+    {
+      "profile_id": "standard",
+      "category": "keygen",
+      "metric": "keygen_total",
+      "stats": {
+        "n": 30,
+        "min": 367.2732,
+        "median": 381.6783,
+        "p95": 400.0095,
+        "max": 417.4305,
+        "mean": 383.4053
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "client_crypto",
+      "metric": "encode_encrypt_scalar",
+      "stats": {
+        "n": 30,
+        "min": 9.3126,
+        "median": 9.7785,
+        "p95": 13.1688,
+        "max": 13.562,
+        "mean": 10.1195
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "client_crypto",
+      "metric": "encode_encrypt_metadata",
+      "stats": {
+        "n": 30,
+        "min": 9.2619,
+        "median": 9.9846,
+        "p95": 13.1567,
+        "max": 14.9817,
+        "mean": 10.2639
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "client_crypto",
+      "metric": "decrypt_decode_scalar",
+      "stats": {
+        "n": 30,
+        "min": 2.2762,
+        "median": 2.4126,
+        "p95": 3.2781,
+        "max": 3.5289,
+        "mean": 2.5386
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "client_crypto",
+      "metric": "decrypt_decode_metadata",
+      "stats": {
+        "n": 30,
+        "min": 2.2619,
+        "median": 2.4159,
+        "p95": 3.0482,
+        "max": 3.955,
+        "mean": 2.5012
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "topup_add",
+      "stats": {
+        "n": 30,
+        "min": 0.1153,
+        "median": 0.1605,
+        "p95": 0.278,
+        "max": 0.3767,
+        "mean": 0.1711
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_encrypt_catalog_3x",
+      "stats": {
+        "n": 30,
+        "min": 27.9815,
+        "median": 29.5366,
+        "p95": 39.9584,
+        "max": 40.7679,
+        "mean": 30.9863
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_mult1_relin_rescale",
+      "stats": {
+        "n": 30,
+        "min": 10.4758,
+        "median": 11.3875,
+        "p95": 15.0473,
+        "max": 16.0478,
+        "mean": 11.883
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_mult2_relin_rescale",
+      "stats": {
+        "n": 30,
+        "min": 6.5686,
+        "median": 7.4445,
+        "p95": 8.5576,
+        "max": 9.0362,
+        "mean": 7.5544
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_sub_fixed_cut",
+      "stats": {
+        "n": 30,
+        "min": 0.1117,
+        "median": 0.1558,
+        "p95": 0.2572,
+        "max": 0.3169,
+        "mean": 0.1665
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_sub_balance",
+      "stats": {
+        "n": 30,
+        "min": 0.1183,
+        "median": 0.1726,
+        "p95": 0.2416,
+        "max": 0.2484,
+        "mean": 0.1746
+      }
+    },
+    {
+      "profile_id": "standard",
+      "category": "server_eval",
+      "metric": "transact_total",
+      "stats": {
+        "n": 30,
+        "min": 46.9315,
+        "median": 50.564,
+        "p95": 58.9924,
+        "max": 70.0014,
+        "mean": 52.0189
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "keygen",
+      "metric": "keygen_total",
+      "stats": {
+        "n": 30,
+        "min": 1062.3643,
+        "median": 1106.6583,
+        "p95": 1167.9934,
+        "max": 1175.682,
+        "mean": 1106.6691
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "client_crypto",
+      "metric": "encode_encrypt_scalar",
+      "stats": {
+        "n": 30,
+        "min": 23.9998,
+        "median": 25.4503,
+        "p95": 31.4866,
+        "max": 32.9565,
+        "mean": 26.3073
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "client_crypto",
+      "metric": "encode_encrypt_metadata",
+      "stats": {
+        "n": 30,
+        "min": 23.9321,
+        "median": 25.9366,
+        "p95": 28.9121,
+        "max": 29.6041,
+        "mean": 25.9973
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "client_crypto",
+      "metric": "decrypt_decode_scalar",
+      "stats": {
+        "n": 30,
+        "min": 6.8174,
+        "median": 7.4476,
+        "p95": 10.0239,
+        "max": 11.0733,
+        "mean": 7.8472
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "client_crypto",
+      "metric": "decrypt_decode_metadata",
+      "stats": {
+        "n": 30,
+        "min": 6.6326,
+        "median": 7.1974,
+        "p95": 8.5389,
+        "max": 11.4976,
+        "mean": 7.3755
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "topup_add",
+      "stats": {
+        "n": 30,
+        "min": 0.3438,
+        "median": 0.4023,
+        "p95": 0.5677,
+        "max": 0.6575,
+        "mean": 0.4219
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_encrypt_catalog_3x",
+      "stats": {
+        "n": 30,
+        "min": 74.0007,
+        "median": 82.1245,
+        "p95": 98.1382,
+        "max": 98.79,
+        "mean": 82.9968
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_mult1_relin_rescale",
+      "stats": {
+        "n": 30,
+        "min": 32.1443,
+        "median": 33.9731,
+        "p95": 37.5175,
+        "max": 38.5382,
+        "mean": 34.152
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_mult2_relin_rescale",
+      "stats": {
+        "n": 30,
+        "min": 22.5196,
+        "median": 23.2386,
+        "p95": 25.5446,
+        "max": 34.1327,
+        "mean": 23.8176
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_sub_fixed_cut",
+      "stats": {
+        "n": 30,
+        "min": 0.3323,
+        "median": 0.3885,
+        "p95": 0.5511,
+        "max": 0.5547,
+        "mean": 0.3976
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_sub_balance",
+      "stats": {
+        "n": 30,
+        "min": 0.3226,
+        "median": 0.4036,
+        "p95": 0.4956,
+        "max": 0.5064,
+        "mean": 0.4048
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "category": "server_eval",
+      "metric": "transact_total",
+      "stats": {
+        "n": 30,
+        "min": 131.9255,
+        "median": 140.5256,
+        "p95": 155.3609,
+        "max": 157.7974,
+        "mean": 142.0308
+      }
+    }
+  ],
+  "artifact_sizes": [
+    {
+      "profile_id": "standard",
+      "artifact": "params",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 86,
+        "base64Bytes": 116,
+        "binaryKiB": 0.08,
+        "base64KiB": 0.11
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "secret_key",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 242901,
+        "base64Bytes": 323868,
+        "binaryKiB": 237.21,
+        "base64KiB": 316.28
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "public_key",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 486827,
+        "base64Bytes": 649104,
+        "binaryKiB": 475.42,
+        "base64KiB": 633.89
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "relin_keys",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 1458249,
+        "base64Bytes": 1944332,
+        "binaryKiB": 1424.07,
+        "base64KiB": 1898.76
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_balance_initial",
+      "chain_index": 2,
+      "size": {
+        "binaryBytes": 354135,
+        "base64Bytes": 472180,
+        "binaryKiB": 345.83,
+        "base64KiB": 461.11
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_balance_after_transact",
+      "chain_index": 0,
+      "size": {
+        "binaryBytes": 131200,
+        "base64Bytes": 174936,
+        "binaryKiB": 128.13,
+        "base64KiB": 170.84
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_topup_amount",
+      "chain_index": 2,
+      "size": {
+        "binaryBytes": 354155,
+        "base64Bytes": 472208,
+        "binaryKiB": 345.85,
+        "base64KiB": 461.14
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_transact_quantity",
+      "chain_index": 2,
+      "size": {
+        "binaryBytes": 353025,
+        "base64Bytes": 470700,
+        "binaryKiB": 344.75,
+        "base64KiB": 459.67
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_transact_metadata",
+      "chain_index": 2,
+      "size": {
+        "binaryBytes": 353082,
+        "base64Bytes": 470776,
+        "binaryKiB": 344.81,
+        "base64KiB": 459.74
+      }
+    },
+    {
+      "profile_id": "standard",
+      "artifact": "ciphertext_transact_bill",
+      "chain_index": 0,
+      "size": {
+        "binaryBytes": 131200,
+        "base64Bytes": 174936,
+        "binaryKiB": 128.13,
+        "base64KiB": 170.84
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "params",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 91,
+        "base64Bytes": 124,
+        "binaryKiB": 0.09,
+        "base64KiB": 0.12
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "secret_key",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 615652,
+        "base64Bytes": 820872,
+        "binaryKiB": 601.22,
+        "base64KiB": 801.63
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "public_key",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 1231080,
+        "base64Bytes": 1641440,
+        "binaryKiB": 1202.23,
+        "base64KiB": 1602.97
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "relin_keys",
+      "chain_index": null,
+      "size": {
+        "binaryBytes": 4925213,
+        "base64Bytes": 6566952,
+        "binaryKiB": 4809.78,
+        "base64KiB": 6413.04
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_balance_initial",
+      "chain_index": 3,
+      "size": {
+        "binaryBytes": 969040,
+        "base64Bytes": 1292056,
+        "binaryKiB": 946.33,
+        "base64KiB": 1261.77
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_balance_after_transact",
+      "chain_index": 1,
+      "size": {
+        "binaryBytes": 497881,
+        "base64Bytes": 663844,
+        "binaryKiB": 486.21,
+        "base64KiB": 648.29
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_topup_amount",
+      "chain_index": 3,
+      "size": {
+        "binaryBytes": 969031,
+        "base64Bytes": 1292044,
+        "binaryKiB": 946.32,
+        "base64KiB": 1261.76
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_transact_quantity",
+      "chain_index": 3,
+      "size": {
+        "binaryBytes": 969057,
+        "base64Bytes": 1292076,
+        "binaryKiB": 946.34,
+        "base64KiB": 1261.79
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_transact_metadata",
+      "chain_index": 3,
+      "size": {
+        "binaryBytes": 969032,
+        "base64Bytes": 1292044,
+        "binaryKiB": 946.32,
+        "base64KiB": 1261.76
+      }
+    },
+    {
+      "profile_id": "high_precision",
+      "artifact": "ciphertext_transact_bill",
+      "chain_index": 1,
+      "size": {
+        "binaryBytes": 497899,
+        "base64Bytes": 663868,
+        "binaryKiB": 486.23,
+        "base64KiB": 648.31
+      }
+    }
+  ]
+}

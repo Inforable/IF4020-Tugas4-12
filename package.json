@@ -12,13 +12,20 @@
     "client": "vite --config client/vite.config.ts",
     "client:build": "vite build --config client/vite.config.ts",
     "client:preview": "vite preview --config client/vite.config.ts",
-    "typecheck:client": "tsc --noEmit -p client"
+    "typecheck:client": "tsc --noEmit -p client",
+    "bench:perf": "tsx bench/perf.ts",
+    "bench:accuracy": "tsx bench/accuracy.ts",
+    "bench:limits": "tsx bench/limits.ts",
+    "bench:e2e": "tsx bench/e2e.ts",
+    "bench:simd": "tsx bench/simd.ts",
+    "bench:all": "npm run bench:perf && npm run bench:accuracy && npm run bench:limits && npm run bench:e2e"
   },
   "dependencies": {
     "node-seal": "7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "decimal.js": "^10.6.0",
     "fake-indexeddb": "6.2.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
