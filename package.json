@@ -12,13 +12,15 @@
     "client": "vite --config client/vite.config.ts",
     "client:build": "vite build --config client/vite.config.ts",
     "client:preview": "vite preview --config client/vite.config.ts",
-    "typecheck:client": "tsc --noEmit -p client"
+    "typecheck:client": "tsc --noEmit -p client",
+    "bench:perf": "tsx bench/perf.ts"
   },
   "dependencies": {
     "node-seal": "7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "decimal.js": "^10.6.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "8.3.8",
