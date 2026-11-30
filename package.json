@@ -21,6 +21,7 @@
     "bench:all": "npm run bench:perf && npm run bench:accuracy && npm run bench:limits && npm run bench:e2e"
   },
   "dependencies": {
+    "@awesome.me/webawesome": "3.14.0",
     "node-seal": "7.0.0"
   },
   "devDependencies": {
