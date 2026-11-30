@@ -40,6 +40,12 @@ export class AccountManager {
   }
 
   async create(userId: string, profileId: string): Promise<AccountMeta> {
+    const bundle = await this.draft(userId, profileId);
+    await this.save(bundle);
+    return bundle.meta;
+  }
+
+  async draft(userId: string, profileId: string): Promise<AccountKeyBundle> {
     validateUserId(userId);
     const profile = this.profiles[profileId];
     if (!profile) throw new Error(`Profil "${profileId}" tidak dikenal.`);
@@ -49,15 +55,24 @@ export class AccountManager {
     try {
       const keys = generateKeys(ctx);
       try {
-        const bundle = exportKeyBundle(ctx, keys, userId);
-        await this.store.put(toStoredAccount(bundle));
-        return bundle.meta;
+        return exportKeyBundle(ctx, keys, userId);
       } finally {
         keys.dispose();
       }
     } finally {
       ctx.dispose();
     }
+  }
+
+  async save(bundle: AccountKeyBundle): Promise<void> {
+    if (await this.store.get(bundle.meta.user_id)) {
+      throw new Error(`Akun "${bundle.meta.user_id}" sudah ada di perangkat ini.`);
+    }
+    await this.store.put(toStoredAccount(bundle));
+  }
+
+  find(userId: string): Promise<AccountKeyBundle | undefined> {
+    return this.store.get(userId);
   }
 
   async import(entries: readonly ZipEntry[]): Promise<AccountMeta> {
@@ -92,11 +107,13 @@ export class AccountManager {
 
   async select(userId: string): Promise<AccountSession> {
     if (this.session?.meta.user_id === userId) return this.session;
-    const bundle = await this.requireBundle(userId);
+    return this.use(await this.open(await this.requireBundle(userId)));
+  }
+
+  async open(bundle: AccountKeyBundle): Promise<AccountSession> {
     const opened = await openKeyBundle(bundle, this.profiles);
     const codec = createCodec(opened.ctx, opened.keys);
-    this.closeSession();
-    this.session = {
+    return {
       ...opened,
       codec,
       dispose() {
@@ -104,8 +121,15 @@ export class AccountManager {
         opened.dispose();
       },
     };
-    await this.store.setActive(userId);
-    return this.session;
+  }
+
+  async use(session: AccountSession): Promise<AccountSession> {
+    if (this.session !== session) {
+      this.closeSession();
+      this.session = session;
+    }
+    await this.store.setActive(session.meta.user_id);
+    return session;
   }
 
   async restoreSelection(): Promise<AccountSession | undefined> {
