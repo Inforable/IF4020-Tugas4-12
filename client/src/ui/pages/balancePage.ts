@@ -4,14 +4,14 @@ import {
   accountBanner,
   apiLogPanel,
   balanceFigure,
-  callout,
   cipherComparison,
   errorCallout,
+  negativeBalanceCallout,
   requireAccountCallout,
   setBusy,
   stepsList,
 } from '../components.js';
-import { element, formatRaw, nextPaint, ref } from '../dom.js';
+import { element, nextPaint, ref } from '../dom.js';
 
 export const balancePage: Page = {
   route: '/saldo',
@@ -53,13 +53,7 @@ export const balancePage: Page = {
         const { balance } = outcome;
         const children: HTMLElement[] = [];
         if (balance.negative) {
-          children.push(
-            callout(
-              'danger',
-              `<strong>Saldo negatif.</strong> slot[0] = <code>${formatRaw(balance.raw)}</code> berada di bawah ambang <code>${tolerances.negative_balance_threshold}</code> profil ${meta.profile_id}. Server tidak dapat menolak transaksi karena tidak pernah melihat nilai saldo (skenario U06).`,
-              'circle-xmark',
-            ),
-          );
+          children.push(negativeBalanceCallout(balance.raw, tolerances.negative_balance_threshold, meta.profile_id));
         }
         children.push(
           cipherComparison(

@@ -66,7 +66,7 @@ export function parseAmount(input: string): number {
   return amount;
 }
 
-async function timed<T>(steps: StepTiming[], label: string, task: () => T | Promise<T>): Promise<T> {
+export async function timed<T>(steps: StepTiming[], label: string, task: () => T | Promise<T>): Promise<T> {
   const started = performance.now();
   const result = await task();
   steps.push({ label, ms: performance.now() - started });

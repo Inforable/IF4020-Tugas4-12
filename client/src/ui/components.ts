@@ -1,4 +1,5 @@
 import { ApiError, CIPHERTEXT_PREVIEW_CHARS, type ApiClient, type ApiExchange } from '../api.js';
+import type { BillCheck, MoneyReading } from '../shop.js';
 import type { BalanceReading, StepTiming } from '../wallet.js';
 import { element, errorMessage, escapeHtml, formatMs, formatRaw, formatRupiah, formatRupiahCents, ref } from './dom.js';
 
@@ -71,6 +72,36 @@ export function balanceFigure(reading: BalanceReading, caption = 'Saldo'): HTMLE
   else if (reading.nearZero) tags.append(tag('≈ 0 (dalam toleransi)', 'success'));
   else tags.append(tag('Saldo positif', 'success'));
   return node;
+}
+
+export function billFigure(bill: MoneyReading, check: BillCheck | undefined, caption = 'Tagihan'): HTMLElement {
+  const node = element(`
+    <div class="figure">
+      <div class="figure-caption">${escapeHtml(caption)}</div>
+      <div class="figure-value">${formatRupiahCents(bill.cents)}</div>
+      <div class="figure-raw">
+        nilai mentah slot[0]: <code>${formatRaw(bill.raw)}</code>
+        ${check ? `<br />acuan p × q × (1 − d) − k: <strong>${formatRupiahCents(check.expected)}</strong>` : ''}
+      </div>
+      <div class="wa-cluster wa-gap-xs" data-ref="tags"></div>
+    </div>
+  `);
+  if (check) {
+    ref(node, 'tags').append(
+      check.withinTolerance
+        ? tag(`sesuai acuan (selisih ${check.deviation.toExponential(2)})`, 'success')
+        : tag(`menyimpang ${formatRaw(check.deviation)} dari acuan`, 'warning'),
+    );
+  }
+  return node;
+}
+
+export function negativeBalanceCallout(raw: number, threshold: number, profileId: string): HTMLElement {
+  return callout(
+    'danger',
+    `<strong>Saldo negatif.</strong> slot[0] = <code>${formatRaw(raw)}</code> berada di bawah ambang <code>${threshold}</code> profil ${escapeHtml(profileId)}. Server tidak dapat menolak transaksi karena tidak pernah melihat nilai saldo (skenario U06).`,
+    'circle-xmark',
+  );
 }
 
 export function figure(caption: string, value: string, detail?: string): HTMLElement {

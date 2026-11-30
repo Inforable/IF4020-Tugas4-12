@@ -363,11 +363,58 @@ wa-card {
   overflow-wrap: anywhere;
 }
 
+.estimate {
+  align-self: end;
+  padding: var(--wa-space-s) var(--wa-space-m);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--wa-border-radius-m);
+  background: var(--wa-color-surface-lowered);
+}
+
+.estimate-value {
+  margin: var(--wa-space-3xs) 0;
+  font-size: var(--wa-font-size-l);
+  font-weight: var(--wa-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wa-space-m);
+}
+
+.data-table .nowrap {
+  white-space: nowrap;
+}
+
+.data-table tr.clickable {
+  cursor: pointer;
+}
+
+.data-table tr.clickable:hover td {
+  background: var(--wa-color-surface-lowered);
+}
+
+.data-table tr.is-invalid td {
+  color: var(--wa-color-danger-on-quiet);
+}
+
+.data-table tr.clickable.is-current td {
+  background: var(--wa-color-brand-fill-quiet);
+}
+
+.issues {
+  margin: 0;
+  padding-left: var(--wa-space-l);
+}
+
 @media (max-width: 760px) {
   .form-grid,
   .comparison-grid,
   .two-col,
-  .api-log-grid {
+  .api-log-grid,
+  .stat-grid {
     grid-template-columns: 1fr;
   }
 
