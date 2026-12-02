@@ -10,6 +10,7 @@ import { accountsPage } from './ui/pages/accountsPage';
 import { activatePage } from './ui/pages/activatePage';
 import { balancePage } from './ui/pages/balancePage';
 import { historyPage } from './ui/pages/historyPage';
+import { simdPage } from './ui/pages/simdPage';
 import { statusPage } from './ui/pages/statusPage';
 import { topupPage } from './ui/pages/topupPage';
 import { transactPage } from './ui/pages/transactPage';
@@ -25,5 +26,5 @@ mountApp(document.querySelector<HTMLElement>('#app')!, {
   manager,
   api,
   config: CKKS_CONFIG,
-  pages: [activatePage, balancePage, topupPage, transactPage, historyPage, accountsPage, statusPage],
+  pages: [activatePage, balancePage, topupPage, transactPage, historyPage, simdPage, accountsPage, statusPage],
 });

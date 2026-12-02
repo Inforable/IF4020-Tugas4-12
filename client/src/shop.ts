@@ -1,15 +1,21 @@
 import type { AccountSession } from './accounts.js';
-import type { ApiClient, Catalog, Discount, Product, TransactionRecord, TransactResponse } from './api.js';
+import type { ApiClient, Catalog, Discount, Product, SimdBatchResponse, TransactionRecord, TransactResponse } from './api.js';
+import type { CkksProfile } from './crypto/types.js';
 import { recoverInteger, recoverMetadata, type RecoveredId, type RecoveredMetadata } from './crypto/recover.js';
 import { readBalance, timed, type BalanceReading, type StepTiming } from './wallet.js';
 
 export const MAX_QUANTITY = 1_000_000;
+export const SIMD_PADDING_PREVIEW = 4;
+export const HEADROOM_SAFETY = 0.9;
 
-export interface MoneyReading {
-  ciphertext: string;
+export interface MoneyValue {
   raw: number;
   rounded: number;
   cents: number;
+}
+
+export interface MoneyReading extends MoneyValue {
+  ciphertext: string;
 }
 
 export interface BillCheck {
@@ -48,6 +54,43 @@ export interface TransactionRow {
   check: BillCheck | undefined;
 }
 
+export interface BatchSlot {
+  index: number;
+  product: Product;
+  discount: Discount;
+  quantity: number;
+  bill: MoneyValue;
+  check: BillCheck;
+}
+
+export interface BatchHeadroom {
+  sumAbs: number;
+  limit: number;
+  ratio: number;
+  fits: boolean;
+}
+
+export class HeadroomError extends RangeError {
+  constructor(readonly headroom: BatchHeadroom) {
+    super(
+      `Total tagihan batch ≈ ${Math.round(headroom.sumAbs).toLocaleString('id-ID')} melebihi batas aman ${Math.round(headroom.limit).toLocaleString('id-ID')} untuk modulus terakhir; hasil dekripsi setiap slot akan bergeser (modular wrap).`,
+    );
+    this.name = 'HeadroomError';
+  }
+}
+
+export interface SimdBatchResult {
+  response: SimdBatchResponse;
+  headroom: BatchHeadroom;
+  quantitiesCiphertext: string;
+  slots: BatchSlot[];
+  padding: number[];
+  totalBill: number;
+  expectedTotal: number;
+  mismatchCount: number;
+  steps: StepTiming[];
+}
+
 export interface HistoryResult {
   rows: TransactionRow[];
   totalBill: number;
@@ -83,9 +126,12 @@ export function parseQuantity(input: string): number {
   return quantity;
 }
 
+function toMoney(raw: number): MoneyValue {
+  return { raw, rounded: Math.round(raw) || 0, cents: Math.round(raw * 100) / 100 || 0 };
+}
+
 function readMoney(session: AccountSession, ciphertext: string): MoneyReading {
-  const raw = session.codec.decryptScalar(ciphertext);
-  return { ciphertext, raw, rounded: Math.round(raw) || 0, cents: Math.round(raw * 100) / 100 || 0 };
+  return { ciphertext, ...toMoney(session.codec.decryptScalar(ciphertext)) };
 }
 
 function checkBill(raw: number, expected: number, tolerance: number): BillCheck {
@@ -203,4 +249,93 @@ export async function getTransactions(session: AccountSession, api: ApiClient, c
     invalidCount: rows.filter((r) => !r.metadata.valid).length,
     steps,
   };
+}
+
+export function batchHeadroom(
+  profile: Pick<CkksProfile, 'coeff_modulus_bits' | 'scale_bits'>,
+  slotCount: number,
+  bills: readonly number[],
+): BatchHeadroom {
+  const sumAbs = bills.reduce((sum, bill) => sum + Math.abs(bill), 0);
+  const limit = slotCount * 2 ** (profile.coeff_modulus_bits[0] - profile.scale_bits - 1) * HEADROOM_SAFETY;
+  return { sumAbs, limit, ratio: sumAbs / limit, fits: sumAbs <= limit };
+}
+
+export async function simdBatch(
+  session: AccountSession,
+  api: ApiClient,
+  catalog: Catalog,
+  orders: OrderInput[],
+  options: { allowOverflow?: boolean } = {},
+): Promise<SimdBatchResult> {
+  const capacity = session.ctx.slotCount;
+  if (orders.length === 0 || orders.length > capacity) {
+    throw new RangeError(`Jumlah item batch harus 1..${capacity} (N/2 slot), diterima ${orders.length}.`);
+  }
+  const resolved = orders.map((order, index) => {
+    try {
+      return { ...resolveOrder(catalog, order), quantity: order.quantity };
+    } catch (error) {
+      throw new RangeError(`Item ${index + 1}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+  const { tolerances } = session.ctx.profile;
+  const headroom = batchHeadroom(
+    { coeff_modulus_bits: session.ctx.profile.coeff_modulus_bits, scale_bits: session.meta.scale_bits },
+    capacity,
+    resolved.map((r) => expectedBill(r.product, r.discount, r.quantity)),
+  );
+  if (!headroom.fits && !options.allowOverflow) throw new HeadroomError(headroom);
+  const steps: StepTiming[] = [];
+
+  const quantitiesCiphertext = await timed(steps, `Packing & enkripsi ${orders.length} kuantitas ke satu ciphertext`, () =>
+    session.codec.encryptVector(resolved.map((r) => r.quantity)),
+  );
+  const response = await timed(steps, 'POST /api/simd/transact-batch', () =>
+    api.simdTransactBatch({
+      user_id: session.meta.user_id,
+      items: resolved.map((r) => ({ product_id: r.product.product_id, discount_code: r.discount.discount_code })),
+      quantities_ciphertext_b64: quantitiesCiphertext,
+    }),
+  );
+  if (response.batch_size !== resolved.length) {
+    throw new RangeError(`Server melaporkan batch_size ${response.batch_size}, padahal dikirim ${resolved.length} item.`);
+  }
+  const peek = Math.min(response.slot_capacity, capacity, response.batch_size + SIMD_PADDING_PREVIEW);
+  const decoded = await timed(steps, `Dekripsi ${response.batch_size} slot tagihan`, () =>
+    session.codec.decryptVector(response.bills_ciphertext_b64, peek),
+  );
+
+  const slots = resolved.map((r, index) => {
+    const bill = toMoney(decoded[index]);
+    return {
+      index,
+      product: r.product,
+      discount: r.discount,
+      quantity: r.quantity,
+      bill,
+      check: checkBill(bill.raw, expectedBill(r.product, r.discount, r.quantity), tolerances.money_abs_tolerance),
+    };
+  });
+
+  return {
+    response,
+    headroom,
+    quantitiesCiphertext,
+    slots,
+    padding: decoded.slice(response.batch_size),
+    totalBill: slots.reduce((sum, s) => sum + s.bill.raw, 0),
+    expectedTotal: slots.reduce((sum, s) => sum + s.check.expected, 0),
+    mismatchCount: slots.filter((s) => !s.check.withinTolerance).length,
+    steps,
+  };
+}
+
+export function randomOrders(catalog: Catalog, count: number, maxQuantity = 10, random: () => number = Math.random): OrderInput[] {
+  const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+  return Array.from({ length: count }, () => ({
+    productId: pick(catalog.products).product_id,
+    discountCode: pick(catalog.discounts).discount_code,
+    quantity: 1 + Math.floor(random() * maxQuantity),
+  }));
 }

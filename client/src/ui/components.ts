@@ -140,6 +140,7 @@ const ERROR_HINTS: Record<string, string> = {
     'Server sudah memiliki akun dengan user_id ini. Impor berkas kunci akun tersebut di halaman Akun & Kunci, atau gunakan user_id lain.',
   CONTEXT_MISMATCH: 'Ciphertext tidak cocok dengan parameter akun di server. Pastikan kunci yang dipilih adalah kunci akun ini.',
   INVALID_SEAL_OBJECT: 'Server tidak dapat membaca objek SEAL yang dikirim.',
+  BATCH_CAPACITY_EXCEEDED: 'Jumlah item batch harus antara 1 dan N/2 slot sesuai parameter akun.',
 };
 
 export function errorCallout(error: unknown, title = 'Permintaan gagal'): HTMLElement {
