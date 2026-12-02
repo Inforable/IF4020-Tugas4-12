@@ -73,7 +73,7 @@ export interface BatchHeadroom {
 export class HeadroomError extends RangeError {
   constructor(readonly headroom: BatchHeadroom) {
     super(
-      `Total tagihan batch ≈ ${Math.round(headroom.sumAbs).toLocaleString('id-ID')} melebihi batas aman ${Math.round(headroom.limit).toLocaleString('id-ID')} untuk modulus terakhir; hasil dekripsi setiap slot akan bergeser (modular wrap).`,
+      `Total tagihan batch ≈ ${Math.round(headroom.sumAbs).toLocaleString('id-ID')} melebihi batas aman ${Math.round(headroom.limit).toLocaleString('id-ID')} untuk modulus yang tersisa setelah dua perkalian; hasil dekripsi setiap slot akan bergeser (modular wrap).`,
     );
     this.name = 'HeadroomError';
   }
@@ -251,13 +251,20 @@ export async function getTransactions(session: AccountSession, api: ApiClient, c
   };
 }
 
+export const BILL_MULT_DEPTH = 2;
+
+export function billModulusBits(profile: Pick<CkksProfile, 'coeff_modulus_bits'>): number {
+  const dataPrimes = profile.coeff_modulus_bits.slice(0, -1);
+  return dataPrimes.slice(0, Math.max(1, dataPrimes.length - BILL_MULT_DEPTH)).reduce((sum, bits) => sum + bits, 0);
+}
+
 export function batchHeadroom(
   profile: Pick<CkksProfile, 'coeff_modulus_bits' | 'scale_bits'>,
   slotCount: number,
   bills: readonly number[],
 ): BatchHeadroom {
   const sumAbs = bills.reduce((sum, bill) => sum + Math.abs(bill), 0);
-  const limit = slotCount * 2 ** (profile.coeff_modulus_bits[0] - profile.scale_bits - 1) * HEADROOM_SAFETY;
+  const limit = slotCount * 2 ** (billModulusBits(profile) - profile.scale_bits - 1) * HEADROOM_SAFETY;
   return { sumAbs, limit, ratio: sumAbs / limit, fits: sumAbs <= limit };
 }
 
