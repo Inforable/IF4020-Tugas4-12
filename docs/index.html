@@ -192,12 +192,12 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; border-top: 
         <tr><th>Aspek</th><th>Ketentuan</th></tr>
         <tr><td>Base URL</td><td><code>http://localhost:3001</code> (env <code>PORT</code>, <code>HOST</code>). Server dijalankan dengan <code>npm run server</code>.</td></tr>
         <tr><td>Header</td><td>Request ber-body dan semua response memakai <code>Content-Type: application/json; charset=utf-8</code>.</td></tr>
-        <tr><td>Batas body</td><td>Minimal 32 MiB (33.554.432 byte), cukup untuk <code>relin_key_b64</code> profil N = 16384.</td></tr>
+        <tr><td>Batas body</td><td>64 MiB (67.108.864 byte); kontrak mensyaratkan minimal 32 MiB. Body yang lebih besar ditolak <code>413 PAYLOAD_TOO_LARGE</code>. Muatan Activate profil N = 16384 sekitar 9,3 MiB Base64.</td></tr>
         <tr><td>CORS</td><td>Mengizinkan <code>GET</code>, <code>POST</code>, <code>OPTIONS</code> dan header <code>Content-Type</code> (GUI berjalan di <code>http://localhost:5173</code>).</td></tr>
         <tr><td>Serialisasi</td><td>Objek SEAL (parameter, kunci, ciphertext) diserialisasi biner dengan kompresi <code>zstd</code>, lalu dikodekan sebagai Base64 standar RFC 4648 (alfabet <code>A–Z a–z 0–9 + /</code>, dengan padding <code>=</code>). Base64 URL-safe, tanpa padding, atau non-kanonik ditolak.</td></tr>
         <tr><td>Penamaan field</td><td>Semua field ciphertext atau artefak SEAL berakhiran <code>_b64</code>.</td></tr>
         <tr><td>Status sukses</td><td><code>201 Created</code> untuk Activate dan Transact; <code>200 OK</code> untuk lainnya.</td></tr>
-        <tr><td>Status gagal</td><td><code>400</code> untuk masukan tidak valid, <code>404</code> untuk akun belum diaktifkan. Permintaan yang ditolak tidak mengubah saldo maupun riwayat.</td></tr>
+        <tr><td>Status gagal</td><td><code>400</code> untuk masukan tidak valid, <code>404</code> untuk akun belum diaktifkan, <code>413</code> untuk body di atas 64 MiB. Permintaan yang ditolak tidak mengubah saldo maupun riwayat.</td></tr>
         <tr><td>Query string</td><td>Endpoint <code>GET</code> hanya menerima <code>user_id</code> tepat satu kali; parameter lain ditolak <code>VALIDATION_ERROR</code>.</td></tr>
       </table></div>
     </section>
@@ -518,6 +518,7 @@ simpan c_b' dan (tx_id, c_m, c_t, created_at) secara atomik</code></pre>
         <tr><td>400</td><td><code>INVALID_DISCOUNT</code></td><td><code>discount_code</code> tidak ada di katalog.</td></tr>
         <tr><td>400</td><td><code>BATCH_CAPACITY_EXCEEDED</code></td><td>Batch SIMD kosong atau melebihi N/2.</td></tr>
         <tr><td>404</td><td><code>ACCOUNT_NOT_FOUND</code></td><td><code>user_id</code> belum diaktifkan (CheckBalance, Topup, Transact, GetTransact, SIMD).</td></tr>
+        <tr><td>413</td><td><code>PAYLOAD_TOO_LARGE</code></td><td>Body request melebihi 64 MiB.</td></tr>
       </table></div>
       <div class="note">Validasi format tidak sama dengan deteksi manipulasi. Ciphertext yang byte-nya diubah tetapi masih dapat dimuat akan diterima dan menghasilkan nilai dekripsi yang salah; CKKS tidak menyediakan autentikasi ciphertext.</div>
     </section>
