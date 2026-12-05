@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Toko Daring FHE CKKS — API</title>
+<meta name="description" content="Dokumentasi REST API Toko Daring FHE CKKS (IF4020 Tugas 4, Kelompok 12): Activate, CheckBalance, Topup, Transact, GetTransact, Catalog, Health, dan SIMD batch." />
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eef0f3;
+  --border: #dde1e6;
+  --text: #1b1f24;
+  --muted: #5b6470;
+  --brand: #1f5fd1;
+  --brand-quiet: #e8effc;
+  --get: #11734b;
+  --get-quiet: #e3f4ec;
+  --post: #8a4b00;
+  --post-quiet: #fbeedd;
+  --danger: #b42318;
+  --danger-quiet: #fdecea;
+  --code-bg: #f3f4f6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418;
+    --surface: #181c21;
+    --surface-2: #1f242a;
+    --border: #2c333b;
+    --text: #e6e9ed;
+    --muted: #9aa4af;
+    --brand: #7aa7ff;
+    --brand-quiet: #1a2a45;
+    --get: #5fd39f;
+    --get-quiet: #12302a;
+    --post: #f3b467;
+    --post-quiet: #33260f;
+    --danger: #ff8a80;
+    --danger-quiet: #3a1a18;
+    --code-bg: #1b2026;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 var(--sans);
+}
+a { color: var(--brand); }
+code, pre { font-family: var(--mono); font-size: 0.875em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 8px 0 16px;
+}
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+nav.side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 16px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+nav.side .brand { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+nav.side .sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 20px; }
+nav.side h4 { margin: 18px 0 6px; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+nav.side a { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 0.9rem; }
+nav.side a:hover { background: var(--surface-2); }
+main { padding: 32px 40px 80px; max-width: 980px; min-width: 0; }
+section, .endpoint, .card, .table-wrap { min-width: 0; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.45rem; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+h3 { font-size: 1.1rem; margin: 24px 0 8px; }
+.lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 24px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { background: var(--surface); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+.method { display: inline-block; min-width: 46px; text-align: center; font: 700 0.72rem/1.8 var(--mono); border-radius: 4px; padding: 0 6px; }
+.method.get { color: var(--get); background: var(--get-quiet); }
+.method.post { color: var(--post); background: var(--post-quiet); }
+.endpoint {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 20px 12px;
+  margin: 20px 0 28px;
+  background: var(--bg);
+}
+.endpoint-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 4px; }
+.endpoint-head h2, .endpoint-head h3 { margin: 0; border: 0; padding: 0; font-size: 1.2rem; }
+.path { font: 600 0.95rem var(--mono); overflow-wrap: anywhere; }
+.status { font: 600 0.8rem var(--mono); color: var(--muted); }
+.req { color: var(--danger); font-weight: 600; font-size: 0.8rem; }
+.opt { color: var(--muted); font-size: 0.8rem; }
+.type { font-family: var(--mono); font-size: 0.82rem; color: var(--brand); white-space: nowrap; }
+.note { border-left: 3px solid var(--brand); background: var(--brand-quiet); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 16px; }
+.warn { border-left: 3px solid var(--danger); background: var(--danger-quiet); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); }
+.card h4 { margin: 0 0 6px; }
+.card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.flow { font-family: var(--mono); font-size: 0.85rem; }
+footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 16px; }
+.mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.side { display: none; }
+  .mobile-nav { display: block; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+  .mobile-nav select { width: 100%; padding: 8px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+  main { padding: 20px 16px 64px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .endpoint { padding: 4px 14px 10px; }
+  h1 { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<div class="mobile-nav">
+  <select aria-label="Navigasi" onchange="location.hash = this.value">
+    <option value="#ringkasan">Ringkasan</option>
+    <option value="#konvensi">Konvensi umum</option>
+    <option value="#alur">Alur penggunaan</option>
+    <option value="#tipe">Tipe data &amp; slot</option>
+    <option value="#activate">POST /api/activate</option>
+    <option value="#check-balance">GET /api/check-balance</option>
+    <option value="#topup">POST /api/topup</option>
+    <option value="#transact">POST /api/transact</option>
+    <option value="#get-transact">GET /api/get-transact</option>
+    <option value="#catalog">GET /api/catalog</option>
+    <option value="#health">GET /api/health</option>
+    <option value="#simd">POST /api/simd/transact-batch</option>
+    <option value="#galat">Kode galat</option>
+    <option value="#klien">Contoh klien</option>
+    <option value="#keamanan">Keamanan &amp; batasan</option>
+  </select>
+</div>
+<div class="layout">
+  <nav class="side" aria-label="Daftar isi">
+    <div class="brand">Toko Daring FHE CKKS</div>
+    <div class="sub">REST API · v1.0.0 · IF4020 Tugas 4 · Kelompok 12</div>
+    <h4>Panduan</h4>
+    <a href="#ringkasan">Ringkasan</a>
+    <a href="#konvensi">Konvensi umum</a>
+    <a href="#alur">Alur penggunaan</a>
+    <a href="#tipe">Tipe data &amp; slot</a>
+    <h4>Layanan wajib</h4>
+    <a href="#activate"><span class="method post">POST</span>Activate</a>
+    <a href="#check-balance"><span class="method get">GET</span>CheckBalance</a>
+    <a href="#topup"><span class="method post">POST</span>Topup</a>
+    <a href="#transact"><span class="method post">POST</span>Transact</a>
+    <a href="#get-transact"><span class="method get">GET</span>GetTransact</a>
+    <h4>Pendukung &amp; bonus</h4>
+    <a href="#catalog"><span class="method get">GET</span>Catalog</a>
+    <a href="#health"><span class="method get">GET</span>Health</a>
+    <a href="#simd"><span class="method post">POST</span>SIMD batch</a>
+    <h4>Referensi</h4>
+    <a href="#galat">Kode galat</a>
+    <a href="#klien">Contoh klien</a>
+    <a href="#keamanan">Keamanan &amp; batasan</a>
+  </nav>
+
+  <main>
+    <section id="ringkasan">
+      <h1>Toko Daring FHE CKKS — REST API</h1>
+      <p class="lead">API untuk toko daring yang menghitung tagihan dan memperbarui saldo langsung di atas ciphertext CKKS. Klien membangkitkan kunci, mengenkripsi, dan mendekripsi; server hanya memegang artefak publik dan tidak pernah melihat saldo, nominal topup, kuantitas, maupun tagihan.</p>
+      <div class="grid2">
+        <div class="card"><h4>Skema &amp; pustaka</h4><p>CKKS melalui <code>node-seal</code> 7.0.0 (Microsoft SEAL 4.1.2, WebAssembly), keamanan RLWE 128-bit (<code>tc128</code>), NTT bawaan.</p></div>
+        <div class="card"><h4>Rumus tagihan</h4><p><code>t = (p × q × (1 − d)) − k</code> dengan dua perkalian ciphertext × ciphertext (masing-masing diikuti relinearization dan rescaling), lalu <code>saldo' = saldo ⊖ t</code>.</p></div>
+        <div class="card"><h4>Profil parameter</h4><p><code>standard</code>: N = 8192, modulus [60, 45, 45, 60], Δ = 2<sup>45</sup>. <code>high_precision</code>: N = 16384, modulus [60, 50, 50, 50, 60], Δ = 2<sup>50</sup>.</p></div>
+        <div class="card"><h4>Kode sumber</h4><p>Kontrak lengkap: <code>docs/kontrak.md</code> di repositori. Server: <code>server/</code>, klien GUI: <code>client/</code>.</p></div>
+      </div>
+    </section>
+
+    <section id="konvensi">
+      <h2>Konvensi umum</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Aspek</th><th>Ketentuan</th></tr>
+        <tr><td>Base URL</td><td><code>http://localhost:3001</code> (env <code>PORT</code>, <code>HOST</code>). Server dijalankan dengan <code>npm run server</code>.</td></tr>
+        <tr><td>Header</td><td>Request ber-body dan semua response memakai <code>Content-Type: application/json; charset=utf-8</code>.</td></tr>
+        <tr><td>Batas body</td><td>Minimal 32 MiB (33.554.432 byte), cukup untuk <code>relin_key_b64</code> profil N = 16384.</td></tr>
+        <tr><td>CORS</td><td>Mengizinkan <code>GET</code>, <code>POST</code>, <code>OPTIONS</code> dan header <code>Content-Type</code> (GUI berjalan di <code>http://localhost:5173</code>).</td></tr>
+        <tr><td>Serialisasi</td><td>Objek SEAL (parameter, kunci, ciphertext) diserialisasi biner dengan kompresi <code>zstd</code>, lalu dikodekan sebagai Base64 standar RFC 4648 (alfabet <code>A–Z a–z 0–9 + /</code>, dengan padding <code>=</code>). Base64 URL-safe, tanpa padding, atau non-kanonik ditolak.</td></tr>
+        <tr><td>Penamaan field</td><td>Semua field ciphertext atau artefak SEAL berakhiran <code>_b64</code>.</td></tr>
+        <tr><td>Status sukses</td><td><code>201 Created</code> untuk Activate dan Transact; <code>200 OK</code> untuk lainnya.</td></tr>
+        <tr><td>Status gagal</td><td><code>400</code> untuk masukan tidak valid, <code>404</code> untuk akun belum diaktifkan. Permintaan yang ditolak tidak mengubah saldo maupun riwayat.</td></tr>
+        <tr><td>Query string</td><td>Endpoint <code>GET</code> hanya menerima <code>user_id</code> tepat satu kali; parameter lain ditolak <code>VALIDATION_ERROR</code>.</td></tr>
+      </table></div>
+    </section>
+
+    <section id="alur">
+      <h2>Alur penggunaan</h2>
+<pre class="flow"><code>Klien                                         Server
+─────                                         ──────
+keygen (sk, pk, rk), Enc(0)
+POST /api/activate  {params, pk, rk, Enc(0)}  → simpan per user_id        → 201 Enc(saldo)
+POST /api/topup     {Enc(nominal)}            → c_b ⊕ c_a                 → 200 Enc(saldo)
+POST /api/transact  {produk, diskon,          → Algoritma 1:
+                     Enc(q), Enc([id,q,id])}     c_p⊗c_q, ⊗c_(1−d), ⊖c_k, c_b⊖c_t
+                                                 simpan saldo + riwayat atomik → 201 Enc(t), Enc(saldo)
+GET  /api/check-balance?user_id=              → kirim c_b                 → 200 Enc(saldo)
+GET  /api/get-transact?user_id=               → kirim riwayat             → 200 [Enc(metadata), Enc(t)]
+Dec(sk, …) dan tampilkan                      (server tidak punya sk dan tidak mendekripsi)</code></pre>
+    </section>
+
+    <section id="tipe">
+      <h2>Tipe data &amp; layout slot</h2>
+      <h3>Tipe yang dipakai di dokumen ini</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Tipe</th><th>Arti</th></tr>
+        <tr><td><span class="type">UserId</span></td><td><code>string</code>, 1–64 karakter, pola <code>^[A-Za-z0-9_-]+$</code>.</td></tr>
+        <tr><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><code>string</code> Base64 standar berisi <code>Ciphertext</code> SEAL (zstd) yang dibuat dengan konteks dan kunci akun yang sama.</td></tr>
+        <tr><td><span class="type">Base64&lt;Params&gt;</span></td><td><code>string</code> Base64 berisi <code>EncryptionParameters</code> CKKS (zstd).</td></tr>
+        <tr><td><span class="type">Base64&lt;PublicKey&gt;</span>, <span class="type">Base64&lt;RelinKeys&gt;</span></td><td><code>string</code> Base64 berisi kunci publik atau kunci relinearization akun.</td></tr>
+        <tr><td><span class="type">ISO8601</span></td><td><code>string</code> waktu UTC, contoh <code>2026-11-26T12:05:00.000Z</code>.</td></tr>
+        <tr><td><span class="type">number</span></td><td>Bilangan JSON (dipakai hanya untuk nilai non-sensitif seperti <code>scale_bits</code> dan <code>server_eval_ms</code>).</td></tr>
+      </table></div>
+      <h3>Isi slot ciphertext</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Ciphertext</th><th>Slot</th><th>Isi</th></tr>
+        <tr><td>Saldo, nominal topup, kuantitas, tagihan</td><td>0</td><td>Nilai riil; slot lain 0. Klien membaca <code>decoded[0]</code>.</td></tr>
+        <tr><td><code>metadata_ciphertext_b64</code></td><td>0, 1, 2</td><td><code>[product_numeric_id, quantity, discount_numeric_id]</code>; ID dipulihkan dengan <code>round()</code> dan toleransi ±0,25 (<code>standard</code>) atau ±0,10 (<code>high_precision</code>).</td></tr>
+        <tr><td><code>quantities_ciphertext_b64</code> (SIMD)</td><td>0 … m−1</td><td>Kuantitas item ke-i di slot i; slot m … N/2−1 bernilai 0.</td></tr>
+        <tr><td><code>bills_ciphertext_b64</code> (SIMD)</td><td>0 … m−1</td><td>Tagihan item ke-i di slot i.</td></tr>
+      </table></div>
+      <h3>Katalog (publik)</h3>
+      <div class="grid2">
+        <div class="table-wrap"><table>
+          <tr><th>product_id</th><th>numeric_id</th><th>Harga (IDR)</th></tr>
+          <tr><td><code>PROD-001</code></td><td>1</td><td>12.500</td></tr>
+          <tr><td><code>PROD-002</code></td><td>2</td><td>8.500</td></tr>
+          <tr><td><code>PROD-003</code></td><td>3</td><td>25.000</td></tr>
+          <tr><td><code>PROD-004</code></td><td>4</td><td>65.000</td></tr>
+          <tr><td><code>PROD-005</code></td><td>5</td><td>42.000</td></tr>
+        </table></div>
+        <div class="table-wrap"><table>
+          <tr><th>discount_code</th><th>id</th><th>d</th><th>k (IDR)</th></tr>
+          <tr><td><code>NONE</code></td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><code>DISC-COMBO10</code></td><td>1</td><td>0,10</td><td>500</td></tr>
+          <tr><td><code>DISC-PCT15</code></td><td>2</td><td>0,15</td><td>0</td></tr>
+          <tr><td><code>DISC-FIX2000</code></td><td>3</td><td>0</td><td>2.000</td></tr>
+          <tr><td><code>DISC-VIP20</code></td><td>4</td><td>0,20</td><td>1.500</td></tr>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="activate" class="endpoint">
+      <div class="endpoint-head"><span class="method post">POST</span><span class="path">/api/activate</span><span class="status">→ 201 Created</span></div>
+      <p>Mendaftarkan akun baru beserta parameter publik CKKS, <code>pk</code>, <code>rk</code>, dan ciphertext saldo awal nol yang dienkripsi klien. Server memverifikasi bahwa semua objek dapat dimuat pada konteks yang sama, parameter memenuhi <code>tc128</code>, konteks mendukung minimal dua perkalian, dan skala ciphertext sesuai <code>scale_bits</code>.</p>
+      <h3>Body request</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td>ID akun baru.</td></tr>
+        <tr><td><code>profile_id</code></td><td><span class="type">string</span></td><td><span class="opt">opsional</span></td><td><code>"standard"</code>, <code>"high_precision"</code>, atau <code>"custom"</code>.</td></tr>
+        <tr><td><code>scale_bits</code></td><td><span class="type">integer</span></td><td><span class="req">wajib</span></td><td>log₂ Δ, rentang 20–60 (45 atau 50 untuk profil bawaan).</td></tr>
+        <tr><td><code>ckks_params_b64</code></td><td><span class="type">Base64&lt;Params&gt;</span></td><td><span class="req">wajib</span></td><td>Parameter CKKS akun.</td></tr>
+        <tr><td><code>public_key_b64</code></td><td><span class="type">Base64&lt;PublicKey&gt;</span></td><td><span class="req">wajib</span></td><td>Dipakai server untuk mengenkripsi nilai katalog.</td></tr>
+        <tr><td><code>relin_key_b64</code></td><td><span class="type">Base64&lt;RelinKeys&gt;</span></td><td><span class="req">wajib</span></td><td>Dipakai server untuk relinearization.</td></tr>
+        <tr><td><code>initial_balance_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><span class="req">wajib</span></td><td>Enc(0).</td></tr>
+      </table></div>
+      <div class="warn">Field berisi kunci rahasia (misalnya <code>secret_key_b64</code>) ditolak <code>VALIDATION_ERROR</code>. Secret key tidak pernah dikirim ke server.</div>
+      <h3>Response 201</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>status</code></td><td><span class="type">"activated"</span></td><td>Status aktivasi.</td></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>profile_id</code></td><td><span class="type">string | null</span></td><td>Profil yang dikirim klien.</td></tr>
+        <tr><td><code>scale_bits</code></td><td><span class="type">integer</span></td><td></td></tr>
+        <tr><td><code>balance_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Saldo awal tersimpan.</td></tr>
+        <tr><td><code>activated_at</code></td><td><span class="type">ISO8601</span></td><td></td></tr>
+      </table></div>
+      <h3>Contoh</h3>
+<pre><code>curl -X POST http://localhost:3001/api/activate \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d '{
+    "user_id": "alice",
+    "profile_id": "standard",
+    "scale_bits": 45,
+    "ckks_params_b64": "XqEQBAECAABWAAAA...",
+    "public_key_b64": "XqEQBAEC...",
+    "relin_key_b64": "XqEQBAEC...",
+    "initial_balance_ciphertext_b64": "XqEQBAEC..."
+  }'</code></pre>
+<pre><code>{
+  "status": "activated",
+  "user_id": "alice",
+  "profile_id": "standard",
+  "scale_bits": 45,
+  "balance_ciphertext_b64": "XqEQBAEC...",
+  "activated_at": "2026-11-26T12:00:00.000Z"
+}</code></pre>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code>, <code>INVALID_BASE64</code>, <code>INVALID_SEAL_OBJECT</code>, <code>CONTEXT_MISMATCH</code>, <code>ACCOUNT_ALREADY_ACTIVE</code> (semuanya 400).</p>
+    </section>
+
+    <section id="check-balance" class="endpoint">
+      <div class="endpoint-head"><span class="method get">GET</span><span class="path">/api/check-balance?user_id={user_id}</span><span class="status">→ 200 OK</span></div>
+      <p>Mengembalikan ciphertext saldo terkini. Dekripsi dilakukan di klien; server tidak tahu nilainya.</p>
+      <h3>Query</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Parameter</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td>Tepat satu kali.</td></tr>
+      </table></div>
+      <h3>Response 200</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>scale_bits</code></td><td><span class="type">integer</span></td><td></td></tr>
+        <tr><td><code>balance_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Saldo terkini (slot 0).</td></tr>
+      </table></div>
+      <h3>Contoh</h3>
+<pre><code>curl "http://localhost:3001/api/check-balance?user_id=alice"</code></pre>
+<pre><code>{ "user_id": "alice", "scale_bits": 45, "balance_ciphertext_b64": "XqEQBAEC..." }</code></pre>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code> (400), <code>ACCOUNT_NOT_FOUND</code> (404).</p>
+    </section>
+
+    <section id="topup" class="endpoint">
+      <div class="endpoint-head"><span class="method post">POST</span><span class="path">/api/topup</span><span class="status">→ 200 OK</span></div>
+      <p>Menambahkan ciphertext nominal ke ciphertext saldo secara homomorfik: <code>c_b' = c_b ⊕ c_a</code>. Bila level berbeda, server menurunkan level ciphertext yang lebih tinggi dengan <code>cipherModSwitchToInplace</code>, lalu menyetel skala kedua operand ke 2<sup>scale_bits</sup> sebelum <code>add</code>. Penjumlahan tidak memakai level, sehingga topup berulang tidak menghabiskan rantai modulus.</p>
+      <h3>Body request</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td></td></tr>
+        <tr><td><code>amount_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><span class="req">wajib</span></td><td>Enc(nominal), boleh bulat atau desimal.</td></tr>
+      </table></div>
+      <h3>Response 200</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>balance_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Saldo setelah penjumlahan.</td></tr>
+        <tr><td><code>server_eval_ms</code></td><td><span class="type">number</span></td><td>Waktu evaluasi homomorfik di server (tanpa jaringan dan DB).</td></tr>
+      </table></div>
+      <h3>Contoh</h3>
+<pre><code>curl -X POST http://localhost:3001/api/topup \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d '{ "user_id": "alice", "amount_ciphertext_b64": "XqEQBAEC..." }'</code></pre>
+<pre><code>{ "user_id": "alice", "balance_ciphertext_b64": "XqEQBAEC...", "server_eval_ms": 0.16 }</code></pre>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code>, <code>INVALID_BASE64</code>, <code>INVALID_SEAL_OBJECT</code>, <code>CONTEXT_MISMATCH</code> (400), <code>ACCOUNT_NOT_FOUND</code> (404).</p>
+    </section>
+
+    <section id="transact" class="endpoint">
+      <div class="endpoint-head"><span class="method post">POST</span><span class="path">/api/transact</span><span class="status">→ 201 Created</span></div>
+      <p>Menghitung tagihan <code>t = (p × q × (1 − d)) − k</code> dan mengurangi saldo, lalu menyimpan saldo baru dan baris riwayat dalam satu transaksi database. Saldo yang tidak mencukupi tetap diproses karena server tidak dapat membandingkan ciphertext; klien mendeteksi saldo negatif setelah dekripsi.</p>
+      <h3>Body request</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td></td></tr>
+        <tr><td><code>product_id</code></td><td><span class="type">string</span></td><td><span class="req">wajib</span></td><td>Terbuka; dipakai server untuk mencari harga <code>p</code>.</td></tr>
+        <tr><td><code>discount_code</code></td><td><span class="type">string | null</span></td><td><span class="opt">opsional</span></td><td>Terbuka. <code>""</code>, <code>null</code>, atau tidak diisi dinormalisasi ke <code>"NONE"</code> (d = 0, k = 0).</td></tr>
+        <tr><td><code>quantity_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><span class="req">wajib</span></td><td>Enc(q) di slot 0; harus segar (<code>chainIndex ≥ 2</code>).</td></tr>
+        <tr><td><code>metadata_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><span class="req">wajib</span></td><td>Enc([product_numeric_id, q, discount_numeric_id]); disimpan apa adanya di riwayat.</td></tr>
+      </table></div>
+      <h3>Evaluasi server (Algoritma 1)</h3>
+<pre><code>c_p ← Enc_pk(p), c_d ← Enc_pk(1 − d), c_k ← Enc_pk(k)      nilai katalog, dienkripsi dengan pk akun
+c1  ← c_p ⊗ c_q  → relinearizeInplace → rescaleToNextInplace     chainIndex 2 → 1
+c2  ← c1 ⊗ c_d   → relinearizeInplace → rescaleToNextInplace     (c_d di-mod-switch ke level c1)  1 → 0
+c_t ← c2 ⊖ c_k                                                   (c_k di-mod-switch, skala disetel ke Δ)
+c_b' ← c_b ⊖ c_t                                                 (c_b diselaraskan ke level c_t)
+simpan c_b' dan (tx_id, c_m, c_t, created_at) secara atomik</code></pre>
+      <h3>Response 201</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>tx_id</code></td><td><span class="type">string</span></td><td>ID transaksi terbuka, awalan <code>tx_</code>.</td></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>bill_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Enc(t).</td></tr>
+        <tr><td><code>balance_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Saldo terbaru.</td></tr>
+        <tr><td><code>created_at</code></td><td><span class="type">ISO8601</span></td><td></td></tr>
+        <tr><td><code>server_eval_ms</code></td><td><span class="type">number</span></td><td>Waktu evaluasi homomorfik.</td></tr>
+      </table></div>
+      <h3>Contoh (perhitungan acuan)</h3>
+      <p>PROD-001 (p = 12.500) × 2 dengan DISC-COMBO10 (d = 0,1, k = 500): t = 12.500 × 2 × 0,9 − 500 = <strong>22.000</strong>. Saldo 100.000 menjadi ≈ <strong>78.000</strong> setelah didekripsi. Metadata acuan: <code>[1, 2, 1]</code>.</p>
+<pre><code>curl -X POST http://localhost:3001/api/transact \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d '{
+    "user_id": "alice",
+    "product_id": "PROD-001",
+    "discount_code": "DISC-COMBO10",
+    "quantity_ciphertext_b64": "XqEQBAEC...",
+    "metadata_ciphertext_b64": "XqEQBAEC..."
+  }'</code></pre>
+<pre><code>{
+  "tx_id": "tx_01JDP8K7G9Q2V4M6N8R0T2W4Y6",
+  "user_id": "alice",
+  "bill_ciphertext_b64": "XqEQBAEC...",
+  "balance_ciphertext_b64": "XqEQBAEC...",
+  "created_at": "2026-11-26T12:05:00.000Z",
+  "server_eval_ms": 50.6
+}</code></pre>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code>, <code>INVALID_BASE64</code>, <code>INVALID_SEAL_OBJECT</code>, <code>CONTEXT_MISMATCH</code>, <code>INVALID_PRODUCT</code>, <code>INVALID_DISCOUNT</code> (400), <code>ACCOUNT_NOT_FOUND</code> (404).</p>
+    </section>
+
+    <section id="get-transact" class="endpoint">
+      <div class="endpoint-head"><span class="method get">GET</span><span class="path">/api/get-transact?user_id={user_id}</span><span class="status">→ 200 OK</span></div>
+      <p>Mengembalikan riwayat transaksi terenkripsi milik akun, terurut dari yang terlama. Klien mendekripsi metadata dan tagihan lalu memulihkan ID produk dan diskon dari katalog.</p>
+      <h3>Query</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Parameter</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td>Tepat satu kali.</td></tr>
+      </table></div>
+      <h3>Response 200</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>transactions</code></td><td><span class="type">TransactionRecord[]</span></td><td>Kosong bila belum ada transaksi.</td></tr>
+        <tr><td><code>transactions[].tx_id</code></td><td><span class="type">string</span></td><td></td></tr>
+        <tr><td><code>transactions[].metadata_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Enc([product_numeric_id, q, discount_numeric_id]).</td></tr>
+        <tr><td><code>transactions[].bill_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Enc(t).</td></tr>
+        <tr><td><code>transactions[].created_at</code></td><td><span class="type">ISO8601</span></td><td></td></tr>
+      </table></div>
+      <h3>Contoh</h3>
+<pre><code>curl "http://localhost:3001/api/get-transact?user_id=alice"</code></pre>
+<pre><code>{
+  "user_id": "alice",
+  "transactions": [
+    {
+      "tx_id": "tx_01JDP8K7G9Q2V4M6N8R0T2W4Y6",
+      "metadata_ciphertext_b64": "XqEQBAEC...",
+      "bill_ciphertext_b64": "XqEQBAEC...",
+      "created_at": "2026-11-26T12:05:00.000Z"
+    }
+  ]
+}</code></pre>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code> (400), <code>ACCOUNT_NOT_FOUND</code> (404).</p>
+    </section>
+
+    <section id="catalog" class="endpoint">
+      <div class="endpoint-head"><span class="method get">GET</span><span class="path">/api/catalog</span><span class="status">→ 200 OK</span></div>
+      <p>Mengembalikan katalog publik (<code>data/catalog.json</code>): daftar produk, aturan diskon, dan pemetaan ID numerik yang dipakai untuk metadata. Tidak ada parameter.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>currency</code></td><td><span class="type">string</span></td><td><code>"IDR"</code>.</td></tr>
+        <tr><td><code>metadata_vector_layout</code></td><td><span class="type">string[]</span></td><td><code>["product_numeric_id", "quantity", "discount_numeric_id"]</code>.</td></tr>
+        <tr><td><code>products[]</code></td><td><span class="type">{ product_id: string, numeric_id: integer, name: string, unit_price: number, description: string }</span></td><td></td></tr>
+        <tr><td><code>discounts[]</code></td><td><span class="type">{ discount_code: string, numeric_id: integer, rate: number, fixed_cut: number, … }</span></td><td><code>rate</code> dalam rentang 0–1.</td></tr>
+      </table></div>
+<pre><code>curl http://localhost:3001/api/catalog</code></pre>
+    </section>
+
+    <section id="health" class="endpoint">
+      <div class="endpoint-head"><span class="method get">GET</span><span class="path">/api/health</span><span class="status">→ 200 OK</span></div>
+      <p>Pemeriksaan kesiapan proses server untuk skrip otomatis dan GUI.</p>
+<pre><code>curl http://localhost:3001/api/health
+{ "status": "ok" }</code></pre>
+    </section>
+
+    <section id="simd" class="endpoint">
+      <div class="endpoint-head"><span class="method post">POST</span><span class="path">/api/simd/transact-batch</span><span class="status">→ 200 OK</span></div>
+      <p>Bonus SIMD batching: menghitung beberapa tagihan sekaligus di dalam <strong>satu</strong> ciphertext terkemas, memakai kunci dan parameter satu akun. Setiap slot menghitung rumus tagihan yang sama secara independen melalui dua perkalian ciphertext × ciphertext. Endpoint ini <strong>tidak</strong> memperbarui saldo maupun riwayat; pembelian tetap melalui <code>/api/transact</code>.</p>
+      <h3>Body request</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th></th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td><span class="req">wajib</span></td><td></td></tr>
+        <tr><td><code>items</code></td><td><span class="type">{ product_id: string, discount_code?: string | null }[]</span></td><td><span class="req">wajib</span></td><td>m = <code>items.length</code>, 1 ≤ m ≤ N/2. Urutan menentukan slot.</td></tr>
+        <tr><td><code>quantities_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td><span class="req">wajib</span></td><td>Satu ciphertext: slot i = kuantitas item ke-i, slot m … N/2−1 = 0.</td></tr>
+      </table></div>
+      <h3>Aturan slot &amp; kapasitas</h3>
+      <ul>
+        <li>Slot <code>0 … m−1</code> mengikuti urutan <code>items</code>; slot sisanya diisi 0 (<em>zero-padding</em>).</li>
+        <li>Server membentuk vektor <code>[p₀ … p_{m−1}]</code>, <code>[1−d₀ … 1−d_{m−1}]</code>, <code>[k₀ … k_{m−1}]</code>, mengenkripsinya dengan <code>pk</code> akun, lalu menjalankan dua perkalian + relinearization + rescaling dan pengurangan <code>c_k</code>.</li>
+        <li><code>m = 0</code> atau <code>m &gt; N/2</code> (4096 untuk <code>standard</code>, 8192 untuk <code>high_precision</code>) ditolak <code>BATCH_CAPACITY_EXCEEDED</code>.</li>
+      </ul>
+      <h3>Response 200</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr>
+        <tr><td><code>user_id</code></td><td><span class="type">UserId</span></td><td></td></tr>
+        <tr><td><code>batch_size</code></td><td><span class="type">integer</span></td><td>m.</td></tr>
+        <tr><td><code>slot_capacity</code></td><td><span class="type">integer</span></td><td>N/2.</td></tr>
+        <tr><td><code>bills_ciphertext_b64</code></td><td><span class="type">Base64&lt;Ciphertext&gt;</span></td><td>Slot i = tagihan item ke-i.</td></tr>
+        <tr><td><code>server_eval_ms</code></td><td><span class="type">number</span></td><td>Waktu evaluasi batch.</td></tr>
+      </table></div>
+      <h3>Contoh</h3>
+<pre><code>curl -X POST http://localhost:3001/api/simd/transact-batch \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d '{
+    "user_id": "alice",
+    "items": [
+      { "product_id": "PROD-001", "discount_code": "DISC-COMBO10" },
+      { "product_id": "PROD-003", "discount_code": "DISC-PCT15" }
+    ],
+    "quantities_ciphertext_b64": "XqEQBAEC..."
+  }'</code></pre>
+<pre><code>{
+  "user_id": "alice",
+  "batch_size": 2,
+  "slot_capacity": 4096,
+  "bills_ciphertext_b64": "XqEQBAEC...",
+  "server_eval_ms": 49.8
+}</code></pre>
+      <p>Dengan kuantitas <code>[2, 1]</code>, dekripsi slot 0 dan 1 menghasilkan ≈ <strong>22.000</strong> dan ≈ <strong>21.250</strong>.</p>
+      <p><strong>Galat:</strong> <code>VALIDATION_ERROR</code>, <code>INVALID_BASE64</code>, <code>INVALID_SEAL_OBJECT</code>, <code>CONTEXT_MISMATCH</code>, <code>INVALID_PRODUCT</code>, <code>INVALID_DISCOUNT</code>, <code>BATCH_CAPACITY_EXCEEDED</code> (400), <code>ACCOUNT_NOT_FOUND</code> (404).</p>
+    </section>
+
+    <section id="galat">
+      <h2>Kode galat</h2>
+      <p>Semua galat memakai struktur yang sama dan tidak pernah memuat nilai sensitif:</p>
+<pre><code>{ "error": { "code": "VALIDATION_ERROR", "message": "Penjelasan singkat kesalahan." } }</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>HTTP</th><th>error.code</th><th>Kondisi</th></tr>
+        <tr><td>400</td><td><code>VALIDATION_ERROR</code></td><td>JSON rusak, body bukan objek, field hilang atau bertipe salah, field kunci rahasia, query tidak dikenal.</td></tr>
+        <tr><td>400</td><td><code>INVALID_BASE64</code></td><td>String bukan Base64 standar RFC 4648 yang kanonik.</td></tr>
+        <tr><td>400</td><td><code>INVALID_SEAL_OBJECT</code></td><td>Byte tidak dapat dimuat sebagai objek SEAL, atau parameter melanggar <code>tc128</code>.</td></tr>
+        <tr><td>400</td><td><code>CONTEXT_MISMATCH</code></td><td><code>parms_id</code> tidak cocok dengan konteks akun, skala tidak sesuai <code>scale_bits</code>, atau level ciphertext kurang dari 2 pada Transact/SIMD.</td></tr>
+        <tr><td>400</td><td><code>ACCOUNT_ALREADY_ACTIVE</code></td><td>Activate untuk <code>user_id</code> yang sudah terdaftar.</td></tr>
+        <tr><td>400</td><td><code>INVALID_PRODUCT</code></td><td><code>product_id</code> tidak ada di katalog.</td></tr>
+        <tr><td>400</td><td><code>INVALID_DISCOUNT</code></td><td><code>discount_code</code> tidak ada di katalog.</td></tr>
+        <tr><td>400</td><td><code>BATCH_CAPACITY_EXCEEDED</code></td><td>Batch SIMD kosong atau melebihi N/2.</td></tr>
+        <tr><td>404</td><td><code>ACCOUNT_NOT_FOUND</code></td><td><code>user_id</code> belum diaktifkan (CheckBalance, Topup, Transact, GetTransact, SIMD).</td></tr>
+      </table></div>
+      <div class="note">Validasi format tidak sama dengan deteksi manipulasi. Ciphertext yang byte-nya diubah tetapi masih dapat dimuat akan diterima dan menghasilkan nilai dekripsi yang salah; CKKS tidak menyediakan autentikasi ciphertext.</div>
+    </section>
+
+    <section id="klien">
+      <h2>Contoh klien (TypeScript, node-seal 7.0.0)</h2>
+      <p>Cuplikan alur Activate → Topup → CheckBalance. Parameter diambil dari <code>config/ckks-profiles.json</code> profil <code>standard</code>.</p>
+<pre><code>import SEAL from 'node-seal';
+
+const API = 'http://localhost:3001';
+const seal = await SEAL();
+const parms = new seal.EncryptionParameters(seal.SchemeType.ckks);
+parms.setPolyModulusDegree(8192);
+parms.setCoeffModulus(seal.CoeffModulus.Create(8192, Int32Array.from([60, 45, 45, 60])));
+const context = new seal.SEALContext(parms, true, seal.SecLevelType.tc128);
+const scale = 2 ** 45;
+
+const keygen = new seal.KeyGenerator(context);
+const secretKey = keygen.secretKey();
+const publicKey = keygen.createPublicKey();
+const relinKeys = keygen.createRelinKeys();
+
+const encoder = new seal.CKKSEncoder(context);
+const encryptor = new seal.Encryptor(context, publicKey);
+const decryptor = new seal.Decryptor(context, secretKey);
+const zstd = seal.ComprModeType.zstd;
+
+const encrypt = (value: number) =&gt; {
+  const pt = new seal.Plaintext();
+  const ct = new seal.Ciphertext();
+  encoder.encode(Float64Array.from([value]), scale, pt);
+  encryptor.encrypt(pt, ct);
+  return ct.saveToBase64(zstd);
+};
+const decrypt = (b64: string) =&gt; {
+  const ct = new seal.Ciphertext();
+  ct.loadFromBase64(context, b64);
+  const pt = new seal.Plaintext();
+  decryptor.decrypt(ct, pt);
+  return encoder.decodeFloat64(pt)[0];
+};
+const post = (path: string, body: unknown) =&gt;
+  fetch(API + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(body),
+  }).then((r) =&gt; r.json());
+
+await post('/api/activate', {
+  user_id: 'alice',
+  profile_id: 'standard',
+  scale_bits: 45,
+  ckks_params_b64: parms.saveToBase64(zstd),
+  public_key_b64: publicKey.saveToBase64(zstd),
+  relin_key_b64: relinKeys.saveToBase64(zstd),
+  initial_balance_ciphertext_b64: encrypt(0),
+});
+
+await post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: encrypt(100000) });
+
+const balance = await fetch(`${API}/api/check-balance?user_id=alice`).then((r) =&gt; r.json());
+console.log(decrypt(balance.balance_ciphertext_b64));</code></pre>
+      <p>Implementasi lengkap (termasuk metadata, pemulihan ID, ekspor/impor kunci, dan pembebasan objek WASM) ada di <code>client/src/crypto/</code>, <code>client/src/wallet.ts</code>, dan <code>client/src/shop.ts</code>.</p>
+    </section>
+
+    <section id="keamanan">
+      <h2>Keamanan &amp; batasan</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Topik</th><th>Penjelasan</th></tr>
+        <tr><td>Kunci rahasia</td><td>Hanya berada di perangkat klien. Server tidak memiliki endpoint dekripsi dan menolak field kunci rahasia.</td></tr>
+        <tr><td>Data sensitif</td><td>Saldo, nominal topup, kuantitas, dan tagihan hanya muncul sebagai ciphertext di request, response, database, dan log.</td></tr>
+        <tr><td>Data terbuka</td><td><code>user_id</code>, <code>product_id</code>, <code>discount_code</code>, harga katalog, <code>tx_id</code>, waktu, jumlah transaksi, dan ukuran pesan terlihat oleh server.</td></tr>
+        <tr><td>Model ancaman</td><td>Server <em>honest-but-curious</em>. CKKS menjaga kerahasiaan, tetapi tidak menjamin integritas: server dapat mengganti atau mengulang ciphertext (replay/rollback) tanpa terdeteksi CKKS.</td></tr>
+        <tr><td>Aproksimasi</td><td>Hasil dekripsi mendekati nilai acuan. Toleransi uang 0,5 IDR (<code>standard</code>) dan 0,01 IDR (<code>high_precision</code>).</td></tr>
+        <tr><td>Saldo tidak cukup</td><td>Tidak dapat ditolak server karena CKKS tidak mendukung perbandingan; klien menampilkan peringatan saldo negatif.</td></tr>
+        <tr><td>Rentang nilai</td><td>Pada profil <code>standard</code>, setelah dua perkalian hanya prima q₀ = 60 bit yang tersisa dengan Δ = 2<sup>45</sup>. Tagihan, saldo, atau jumlah tagihan semua slot SIMD di atas ±67 juta terdekripsi salah tanpa pesan galat (<em>modular wrap</em>). Profil <code>high_precision</code> menyisakan 110 bit sehingga tidak terkena batas ini untuk nominal wajar.</td></tr>
+      </table></div>
+    </section>
+
+    <footer>IF4020 Kriptografi 2026/2027 · Tugas 4 · Kelompok 12 · Kontrak API v1.0.0 (sumber: <code>docs/kontrak.md</code>)</footer>
+  </main>
+</div>
+</body>
+</html>

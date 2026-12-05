@@ -56,18 +56,57 @@ npm run server
 npm run client
 ```
 
-Konfigurasi alamat server di sisi klien dapat diatur melalui `client/.env` mengacu pada `client/.env.example` (`VITE_API_BASE_URL=http://localhost:3001`).
+Alamat server di sisi klien diatur lewat `client/.env` dengan menyalin `client/.env.example` (`VITE_API_BASE_URL=http://localhost:3001`). Jika `client/.env` tidak ada, klien memakai `http://localhost:3001`. Lokasi database server diatur dengan env `DB_PATH` (default `server/storage/fhe.db`), port dengan `PORT` (default `3001`).
+
+Buka `http://localhost:5173` di peramban modern (Chrome, Edge, atau Firefox). Seluruh pembangkitan kunci, enkripsi, dan dekripsi berjalan di peramban melalui `node-seal` (WebAssembly).
+
+### Halaman GUI
+
+| Halaman | Route | Fungsi |
+|---|---|---|
+| Activate | `#/activate` | Membuat akun: pilih profil CKKS, bangkitkan `sk`/`pk`/`rk`, enkripsi saldo awal `0`, kirim artefak publik ke server |
+| CheckBalance | `#/saldo` | Mengambil ciphertext saldo lalu mendekripsinya di peramban |
+| Topup | `#/topup` | Mengenkripsi nominal (bulat atau desimal) lalu meminta server menjumlahkannya ke saldo |
+| Transact | `#/transact` | Memilih produk, diskon, dan kuantitas; mengenkripsi kuantitas dan metadata; menampilkan tagihan dan saldo baru |
+| GetTransact | `#/riwayat` | Mengambil riwayat terenkripsi, mendekripsi metadata dan tagihan setiap transaksi |
+| SIMD Batch (bonus) | `#/simd` | Mengemas kuantitas beberapa pesanan ke satu ciphertext dan mendekripsi tagihan per slot |
+| Akun & Kunci | `#/akun` | Memilih akun aktif, ekspor/impor berkas kunci, hapus akun lokal, membuat kunci tanpa aktivasi |
+| Status Sistem | `#/status` | Memeriksa koneksi server, versi pustaka, dan profil CKKS |
+
+Setiap halaman layanan menampilkan potongan Base64 ciphertext yang dikirim/diterima (dengan ukuran dan tombol salin) berdampingan dengan hasil dekripsi di klien, nilai mentah sebelum pembulatan, rincian waktu tiap langkah, serta JSON request/response terakhir dengan ciphertext dipotong.
 
 ### Alur Penggunaan GUI
 
-1. **Aktivasi Akun (`Activate`):** Pilih profil CKKS dan masukkan `user_id`. Klien membangkitkan `sk`, `pk`, dan `rk`, mengenkripsi saldo awal `0`, lalu mengirim artefak publiknya ke server.
-2. **Ekspor & Impor Kunci:** Ekspor paket berkas kunci (`params.bin`, `secret.key`, `public.key`, `relin.key`, `account.meta.json`) agar sesi dan saldo tetap dapat didekripsi ulang setelah peramban atau server dijalankan ulang. Ganti akun melalui pemilih akun lokal tanpa menimpa kunci akun lain.
-3. **Cek Saldo (`CheckBalance`) & Pengisian Saldo (`Topup`):** Klien mengenkripsi nominal topup sebelum dikirim ke server, kemudian menampilkan potongan Base64 *ciphertext* berdampingan dengan hasil dekripsinya.
-4. **Pembelian (`Transact`) & Riwayat (`GetTransact`):** Pilih produk, kode diskon, dan kuantitas; klien mengenkripsi kuantitas serta vektor metadata `[product_numeric_id, quantity, discount_numeric_id]`. Server menghitung $t = (p \times q \times (1 - d)) - k$ melalui dua perkalian *ciphertext* $\times$ *ciphertext* (masing-masing diikuti `relinearizeInplace` dan `rescaleToNextInplace`) lalu mengurangi saldo secara atomik. Jika tagihan melebihi saldo, server tetap mengurangi saldo dan GUI menandai kondisi saldo negatif setelah dekripsi.
+1. **Activate:** Masukkan `user_id` (1–64 karakter `A-Z a-z 0-9 _ -`) dan pilih profil `standard` atau `high_precision`. Klien membangkitkan kunci, mengirim `params`, `public.key`, `relin.key`, dan Enc(0) ke server, lalu menampilkan saldo awal ≈ 0. Kunci disimpan di IndexedDB peramban setelah server menerima aktivasi.
+2. **Simpan kunci:** Buka **Akun & Kunci** lalu klik **Ekspor .zip** (atau ekspor kelima berkas terpisah). Simpan berkas ini; tanpa `secret.key` saldo dan riwayat tidak dapat didekripsi lagi.
+3. **Topup:** Isi nominal (contoh `100000` atau `12500.75`) lalu klik **Enkripsi & topup**. Tabel riwayat topup sesi membandingkan saldo hasil dekripsi dengan jumlah acuan.
+4. **Transact:** Pilih produk, kode diskon, dan kuantitas. Perkiraan tagihan dihitung lokal dari katalog publik. Tombol **Isi contoh acuan (22.000)** mengisi PROD-001 × 2 dengan DISC-COMBO10. Setelah membayar, GUI menampilkan tagihan dan saldo hasil dekripsi, tanda "sesuai acuan" terhadap rumus $t = (p \times q \times (1 - d)) - k$, serta peringatan merah bila saldo menjadi negatif (server tetap memproses transaksi karena tidak dapat membandingkan ciphertext).
+5. **GetTransact:** Menampilkan jumlah transaksi, total tagihan, dan tabel riwayat (produk, kuantitas, diskon, tagihan). Klik baris untuk melihat ciphertext serta nilai mentah slot metadata `[product_numeric_id, quantity, discount_numeric_id]`. Baris yang ID-nya tidak dapat dipulihkan dalam toleransi (kunci salah atau ciphertext rusak) ditandai merah.
+6. **SIMD Batch (bonus):** Gunakan **Contoh 2 item**, **Contoh 8 item**, editor hingga 16 item, atau batch acak hingga N/2 slot. GUI menampilkan slot yang terisi, tagihan setiap slot dibandingkan acuan, total, nilai slot padding, dan `server_eval_ms`. Endpoint ini tidak mengubah saldo maupun riwayat.
+7. **Membuka akun lama (persistensi):** Setelah klien/server dijalankan ulang atau di peramban lain, buka **Akun & Kunci**, impor berkas `.zip` (atau kelima berkas), lalu buka CheckBalance/GetTransact. Klien memverifikasi pasangan kunci saat impor dan tidak membangkitkan kunci baru.
+8. **Dua akun:** Aktifkan akun kedua dengan `user_id` lain; pilih akun aktif di **Akun & Kunci**. Setiap akun memakai pasangan kunci sendiri.
+
+### Berkas Kunci yang Diekspor
+
+Ekspor `.zip` bernama `<user_id>-keys.zip` berisi lima berkas berikut (bisa juga diekspor satu per satu):
+
+| Berkas | Isi | Dikirim ke server? |
+|---|---|---|
+| `params.bin` | `EncryptionParameters` CKKS, biner SEAL terkompresi `zstd` | Ya, saat Activate (Base64) |
+| `secret.key` | `SecretKey` | **Tidak pernah** |
+| `public.key` | `PublicKey` | Ya, saat Activate (Base64) |
+| `relin.key` | `RelinKeys` | Ya, saat Activate (Base64) |
+| `account.meta.json` | `{ "user_id", "profile_id", "scale_bits" }` | Nilainya dikirim sebagai field `user_id`, `profile_id`, `scale_bits` saat Activate |
+
+Impor menerima satu berkas `.zip` hasil ekspor atau kelima berkas di atas sekaligus. Jangan meng-commit berkas kunci ke repositori; `.gitignore` sudah mengecualikan `*.key`, `params.bin`, dan `account.meta.json`.
+
+### Batas Rentang Nilai
+
+CKKS hanya mampu mewakili nilai dalam rentang modulus yang tersisa. Setelah dua perkalian pada `Transact`, profil `standard` hanya menyisakan prima q₀ = 60 bit dengan $\Delta = 2^{45}$, sehingga tagihan, saldo, atau jumlah tagihan seluruh slot SIMD di atas ±67 juta akan terdekripsi salah tanpa pesan error (*modular wrap*). Profil `high_precision` menyisakan 110 bit sehingga tidak terkena batas ini untuk nominal yang wajar. GUI SIMD menahan batch yang melewati batas sebelum dikirim.
 
 ## Kontrak REST API
 
-Semua request ber-body dan respons memakai `Content-Type: application/json; charset=utf-8` dengan batas body server minimal `32 MiB` (dibutuhkan untuk `relin.key` profil `N = 16384`). Detail skema JSON dan kode galat lengkap ada di [docs/kontrak.md](docs/kontrak.md).
+Semua request ber-body dan respons memakai `Content-Type: application/json; charset=utf-8` dengan batas body server minimal `32 MiB` (dibutuhkan untuk `relin.key` profil `N = 16384`). Detail skema JSON dan kode galat lengkap ada di [docs/kontrak.md](docs/kontrak.md). Dokumentasi API yang di-host (deskripsi, tipe masukan/keluaran, contoh `curl`, dan kode galat) tersedia di **https://inforable.github.io/IF4020-Tugas4-12/** (sumber: [docs/index.html](docs/index.html)).
 
 | Layanan | Method & Path | Masukan Utama | Status Sukses |
 |---|---|---|---|
