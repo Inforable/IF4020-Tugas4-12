@@ -76,7 +76,6 @@ function runU07ForProfile(profileId: ProfileId, out: U07StepRow[]): void {
         return encoder.decodeFloat64(pt)[0];
       });
 
-    // Depth 0
     const acc = encryptScalar(scope, baseVal.toNumber());
     const initialIdx = chainIndexOf(scope, context, acc);
     const initialDec = decryptScalar(acc);
@@ -153,7 +152,6 @@ function runU07ForProfile(profileId: ProfileId, out: U07StepRow[]): void {
       }
     }
 
-    // Sub-experiment: reach chainIndex=0, then force one more multiply WITHOUT rescale (scale overflow)
     withScope((s) => {
       const ct = encryptScalar(s, baseVal.toNumber());
       let refNoRescale = baseVal;
@@ -177,7 +175,6 @@ function runU07ForProfile(profileId: ProfileId, out: U07StepRow[]): void {
         evaluator.cipherModSwitchToInplace(factor, s.own(ct.parmsId()));
         evaluator.multiplyInplace(ct, factor);
         evaluator.relinearizeInplace(ct, relinKeys);
-        // Intentionally skip rescaleToNextInplace at level 0
         const idxAfter = chainIndexOf(s, context, ct);
         const log2Scale = Number(Math.log2(ct.scale()).toFixed(4));
         const dec = decryptScalar(ct);
@@ -382,14 +379,14 @@ function main(): void {
     u09_mismatched_relin_key: u09Rows,
   });
 
-  console.log('U07 — Multiplicative Depth Limit:');
+  console.log('U07: Multiplicative Depth Limit:');
   for (const r of u07Rows) {
     console.log(
       `  [${r.profile_id}] (${r.mode}) depth=${r.depth} idx=${r.chain_index_before}->${r.chain_index_after ?? 'ERR'} log2(scale)=${r.log2_scale_after} ref=${r.ref_value} dec=${r.decrypted_raw ?? 'N/A'} e_abs=${r.e_abs} status=${r.status}${r.error_message ? ` (${r.error_message})` : ''}`,
     );
   }
 
-  console.log('\nU09 — Mismatched Relinearization Key:');
+  console.log('\nU09: Mismatched Relinearization Key:');
   for (const r of u09Rows) {
     console.log(
       `  [${r.profile_id}] ${r.case_name}: ref=${r.ref_value} dec=${r.decrypted_raw ?? 'N/A'} e_abs=${r.e_abs} ok=${r.within_tolerance} threw=${r.threw_error}`,

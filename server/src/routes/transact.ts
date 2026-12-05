@@ -71,13 +71,11 @@ function evaluateTransact(
         evaluator.cipherModSwitchToInplace(cP, qParmsId);
       }
 
-      // Multiplication 1: c1 = c_p * c_q
       const c1 = scope.own(new seal.Ciphertext());
       evaluator.multiply(cP, cQ, c1);
       evaluator.relinearizeInplace(c1, relinKeys);
       evaluator.rescaleToNextInplace(c1);
 
-      // Multiplication 2: c2 = c1 * c_(1-d)
       const c1ParmsId = scope.own(c1.parmsId());
       evaluator.cipherModSwitchToInplace(cOneMinusD, c1ParmsId);
       const c2 = scope.own(new seal.Ciphertext());
@@ -85,7 +83,6 @@ function evaluateTransact(
       evaluator.relinearizeInplace(c2, relinKeys);
       evaluator.rescaleToNextInplace(c2);
 
-      // Subtract fixed cut: c_bill = c2 - c_k
       const c2ParmsId = scope.own(c2.parmsId());
       evaluator.cipherModSwitchToInplace(cK, c2ParmsId);
       if (!hasValidScale(c2.scale(), account.scale_bits)) {
@@ -95,7 +92,6 @@ function evaluateTransact(
       cK.setScale(targetScale);
       evaluator.sub(c2, cK, cBill);
 
-      // Subtract bill from balance: c_balance_new = c_balance - c_bill
       const billParmsId = scope.own(cBill.parmsId());
       const billIdx = scope.own(context.getContextData(billParmsId)).chainIndex();
       if (balIdx > billIdx) {

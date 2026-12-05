@@ -17,7 +17,6 @@ const get = (path: string) => fetch(base + path);
 type Client = ReturnType<typeof createMiniClient>;
 const near = (actual: number, expected: number, client: Client) => Math.abs(actual - expected) < client.tolerance;
 
-/** Exact base-10 fixed-point reference (scale 10^4 per factor -> 10^12 product) with zero IEEE-754 float rounding. */
 function parseScaled4(decimalStr: string): bigint {
   const [intPart, fracPart = ''] = decimalStr.split('.');
   return BigInt(intPart) * 10000n + BigInt(fracPart.padEnd(4, '0').slice(0, 4));
@@ -55,7 +54,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect((await post('/api/activate', alice.activatePayload('alice', 100000))).status).toBe(201);
     expect((await post('/api/activate', alice.activatePayload('alice_single_ref', 1_000_000))).status).toBe(201);
 
-    // Seed one transaction on alice so non-empty history is also verified untouched
     expect(
       (
         await post('/api/transact', {
@@ -115,19 +113,16 @@ describe('POST /api/simd/transact-batch', () => {
         const singleBill = alice.decrypt((await singleRes.json()).bill_ciphertext_b64);
         expect(near(decoded[i], singleBill, alice)).toBe(true);
       }
-      // Unused zero-padded slots decrypt near 0.0
       for (let j = spec.length; j < spec.length + 4; j++) {
         expect(near(decoded[j], 0, alice)).toBe(true);
       }
     };
 
-    // 1) Batch of 2 items
     await verifyBatch([
       { item: { product_id: 'PROD-001', discount_code: 'DISC-COMBO10' }, qty: 2, qtyStr: '2', p: '12500', d: '0.1', k: '500', literal: 22000 },
       { item: { product_id: 'PROD-003', discount_code: 'DISC-PCT15' }, qty: 3, qtyStr: '3', p: '25000', d: '0.15', k: '0', literal: 63750 },
     ]);
 
-    // 2) Batch of 8 items across all discount types (NONE, percentage, fixed, combo, omitted, null, empty)
     await verifyBatch([
       { item: { product_id: 'PROD-001', discount_code: 'NONE' }, qty: 4, qtyStr: '4', p: '12500', d: '0', k: '0', literal: 50000 },
       { item: { product_id: 'PROD-002', discount_code: 'DISC-PCT15' }, qty: 2, qtyStr: '2', p: '8500', d: '0.15', k: '0', literal: 14450 },
@@ -139,7 +134,6 @@ describe('POST /api/simd/transact-batch', () => {
       { item: { product_id: 'PROD-005', discount_code: '' }, qty: 0.5, qtyStr: '0.5', p: '42000', d: '0', k: '0', literal: 21000 },
     ]);
 
-    // Stored balance and transaction history on alice must remain byte-for-byte untouched
     expect(await (await get('/api/check-balance?user_id=alice')).json()).toEqual(balBefore);
     expect(await (await get('/api/get-transact?user_id=alice')).json()).toEqual(histBefore);
   });
@@ -172,7 +166,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect(overRes.status).toBe(400);
     expect((await overRes.json()).error.code).toBe('BATCH_CAPACITY_EXCEEDED');
 
-    // Exact capacity N/2 = 4096 succeeds (keep average slot bill < q0/(2*2^45) ≈ 16384 on standard [60,45,45,60])
     const fullItems = Array.from({ length: alice.slotCount }, (_, idx) =>
       idx === alice.slotCount - 1
         ? { product_id: 'PROD-001', discount_code: 'DISC-COMBO10' }
@@ -189,7 +182,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect(fullBody.batch_size).toBe(alice.slotCount);
     expect(fullBody.slot_capacity).toBe(alice.slotCount);
     const fullDecoded = alice.decryptVector(fullBody.bills_ciphertext_b64, alice.slotCount);
-    // Slots 0..4094: 8500 * 1 * 0.85 = 7225; Slot 4095: 12500 * 1 * 0.9 - 500 = 10750
     expect(near(fullDecoded[0], 7225, alice)).toBe(true);
     expect(near(fullDecoded[2047], 7225, alice)).toBe(true);
     expect(near(fullDecoded[alice.slotCount - 1], 10750, alice)).toBe(true);
@@ -219,10 +211,8 @@ describe('POST /api/simd/transact-batch', () => {
       return body.error.code as string;
     };
 
-    // Unexpected query parameter
     expect(await code(await post('/api/simd/transact-batch?extra=1', validReq))).toBe('VALIDATION_ERROR');
 
-    // Malformed JSON, non-object body, missing/wrong-typed top-level fields, secret key fields
     expect(await code(await post('/api/simd/transact-batch', undefined, '{bad'))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/simd/transact-batch', []))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/simd/transact-batch', null))).toBe('VALIDATION_ERROR');
@@ -236,7 +226,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect(await code(await post('/api/simd/transact-batch', noQty))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, quantities_ciphertext_b64: 123 }))).toBe('VALIDATION_ERROR');
 
-    // Invalid item shapes, field types, and secret fields inside items
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, items: [null] }))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, items: [[]] }))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, items: [{ product_id: 123 }] }))).toBe('VALIDATION_ERROR');
@@ -247,7 +236,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect(
       await code(await post('/api/simd/transact-batch', { ...validReq, items: [{ product_id: 'PROD-001', secret_key: 'AAAA' }] })),
     ).toBe('VALIDATION_ERROR');
-    // Syntactic validation precedes catalog lookup across all items
     expect(
       await code(
         await post('/api/simd/transact-batch', {
@@ -257,7 +245,6 @@ describe('POST /api/simd/transact-batch', () => {
       ),
     ).toBe('VALIDATION_ERROR');
 
-    // Unknown product_id or discount_code on any item in the batch
     expect(
       await code(
         await post('/api/simd/transact-batch', {
@@ -275,13 +262,11 @@ describe('POST /api/simd/transact-batch', () => {
       ),
     ).toBe('INVALID_DISCOUNT');
 
-    // Base64 validation
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, quantities_ciphertext_b64: 'not base64!!' }))).toBe(
       'INVALID_BASE64',
     );
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, quantities_ciphertext_b64: '' }))).toBe('INVALID_BASE64');
 
-    // Invalid SEAL objects (garbage, truncated, transparent, non-relinearized size-3)
     const garbage = Buffer.from('not a valid seal ciphertext payload').toString('base64');
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, quantities_ciphertext_b64: garbage }))).toBe(
       'INVALID_SEAL_OBJECT',
@@ -296,7 +281,6 @@ describe('POST /api/simd/transact-batch', () => {
       'INVALID_SEAL_OBJECT',
     );
 
-    // Context mismatch, scale mismatch, and insufficient multiplicative depth (chainIndex < 2)
     expect(await code(await post('/api/simd/transact-batch', { ...validReq, quantities_ciphertext_b64: hp.encryptVector([2, 1]) }))).toBe(
       'CONTEXT_MISMATCH',
     );
@@ -333,7 +317,6 @@ describe('POST /api/simd/transact-batch', () => {
       { item: { product_id: 'PROD-004', discount_code: 'DISC-PCT15' }, qty: 2, expected: 110500 },
     ];
 
-    // Mod-switch once on high_precision (chainIndex 3 -> 2) so server exercises pIdx (3) > q.chainIndex (2) alignment
     const okRes = await post('/api/simd/transact-batch', {
       user_id: 'carol_hp',
       items: spec.map((s) => s.item),
@@ -353,7 +336,6 @@ describe('POST /api/simd/transact-batch', () => {
     expect(near(decoded[8], 0, hp)).toBe(true);
     expect(near(decoded[9], 0, hp)).toBe(true);
 
-    // Failure paths also leak zero WASM objects
     const depthFail = await post('/api/simd/transact-batch', {
       user_id: 'carol_hp',
       items: [{ product_id: 'PROD-001', discount_code: 'NONE' }],

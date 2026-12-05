@@ -16,7 +16,6 @@ export type Encryptor = InstanceType<typeof seal.Encryptor>;
 export type Decryptor = InstanceType<typeof seal.Decryptor>;
 export type Evaluator = InstanceType<typeof seal.Evaluator>;
 
-/** Tracks WASM objects and frees them in LIFO order to prevent heap leaks in benchmark loops. */
 export class Scope {
   private objs: { delete(): void }[] = [];
 
@@ -51,7 +50,6 @@ export async function withScopeAsync<T>(fn: (scope: Scope) => Promise<T>): Promi
   }
 }
 
-/** Builds CKKS EncryptionParameters + SEALContext (tc128) and verifies NTT is active. */
 export function createProfileContext(
   scope: Scope,
   profile: CkksProfile,
@@ -85,7 +83,6 @@ export function hasValidScale(scale: number, scaleBits: number): boolean {
   return Number.isFinite(scale) && scale > 0 && Math.abs(Math.log2(scale) - scaleBits) < 1.0;
 }
 
-/** Mod-switches the higher-level ciphertext down to match the lower-level one, then aligns scales. */
 export function alignForAddSub(
   scope: Scope,
   context: SEALContext,
@@ -120,7 +117,6 @@ export interface ArtifactSize {
   base64KiB: number;
 }
 
-/** Measures serialized binary (zstd) and Base64 UTF-8 sizes per docs/kontrak.md Section 1. */
 export function measureArtifactSize(obj: {
   saveToArray(mode: typeof ZSTD): Uint8Array;
   saveToBase64(mode: typeof ZSTD): string;

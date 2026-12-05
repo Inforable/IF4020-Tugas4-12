@@ -12,10 +12,6 @@ export interface MeasureOptions {
   runs?: number;
 }
 
-/**
- * Nearest-rank percentile on a sorted ascending array:
- * position = ceil(p * n) (1-based), per Tugas4-IF4020-2026.md Section 2.5.
- */
 export function nearestRankPercentile(sortedAsc: readonly number[], p: number): number {
   if (sortedAsc.length === 0) throw new Error('Cannot compute percentile of empty array.');
   const rank = Math.ceil(p * sortedAsc.length);
@@ -40,7 +36,6 @@ export function summarize(samples: readonly number[]): RunStats {
   };
 }
 
-/** Runs `warmup` unmeasured iterations followed by `runs` timed iterations using monotonic performance.now(). */
 export function measureRuns(
   fn: () => void,
   opts: MeasureOptions = {},
@@ -59,7 +54,6 @@ export function measureRuns(
   return { samples, stats: summarize(samples) };
 }
 
-/** Like measureRuns, but runs `setup` and `teardown` outside the timer for each iteration. */
 export function measureRunsWithSetup<T>(
   setup: () => T,
   fn: (state: T) => void,

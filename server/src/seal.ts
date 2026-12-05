@@ -4,10 +4,8 @@ import { ApiError, badRequest } from './errors.js';
 export const seal = await SEAL();
 
 let live = 0;
-/** Number of tracked SEAL objects not yet deleted (for leak tests). */
 export const leakCount = () => live;
 
-/** Collects WASM objects and frees them all on dispose. */
 export class Scope {
   private objs: { delete(): void }[] = [];
   own<T extends { delete(): void }>(obj: T): T {
@@ -37,7 +35,6 @@ export type SEALContext = InstanceType<typeof seal.SEALContext>;
 export type Ciphertext = InstanceType<typeof seal.Ciphertext>;
 export type ParmsIdType = ReturnType<Ciphertext['parmsId']>;
 
-// Encrypted RLWE ciphertexts (even compressed) are tens of KiB; tiny buffers are non-ciphertext SEAL objects.
 const MIN_CIPHERTEXT_BYTES = 1024;
 
 function isContextMismatchError(e: unknown, b64: string): boolean {

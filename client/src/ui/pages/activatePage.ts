@@ -34,7 +34,7 @@ export const activatePage: Page = {
                 required
                 maxlength="64"
                 autocomplete="off"
-                hint="1–64 karakter: huruf, angka, _ atau -"
+                hint="1 sampai 64 karakter: huruf, angka, _ atau -"
               ></wa-input>
               <wa-select name="profile_id" label="Profil parameter CKKS" value="${escapeHtml(config.default_profile)}">
                 ${profiles
@@ -96,7 +96,7 @@ export const activatePage: Page = {
       const userId = String(userInput.value ?? '').trim();
       const profileId = String(profileSelect.value);
       if (!USER_ID_PATTERN.test(userId)) {
-        userInput.setCustomValidity('user_id harus 1–64 karakter: huruf, angka, _ atau -.');
+        userInput.setCustomValidity('user_id harus 1 sampai 64 karakter: huruf, angka, _ atau -.');
         userInput.reportValidity();
         return;
       }

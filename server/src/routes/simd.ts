@@ -81,13 +81,11 @@ function evaluateSimdBatch(
         evaluator.cipherModSwitchToInplace(cP, q.parmsId);
       }
 
-      // Multiplication 1: c1 = P (x) Q
       const c1 = scope.own(new seal.Ciphertext());
       evaluator.multiply(cP, q.ct, c1);
       evaluator.relinearizeInplace(c1, relinKeys);
       evaluator.rescaleToNextInplace(c1);
 
-      // Multiplication 2: c2 = c1 (x) OneMinusD
       const c1ParmsId = scope.own(c1.parmsId());
       evaluator.cipherModSwitchToInplace(cOneMinusD, c1ParmsId);
       const c2 = scope.own(new seal.Ciphertext());
@@ -95,7 +93,6 @@ function evaluateSimdBatch(
       evaluator.relinearizeInplace(c2, relinKeys);
       evaluator.rescaleToNextInplace(c2);
 
-      // Subtract fixed cut vector: Bills = c2 (-) K
       const c2ParmsId = scope.own(c2.parmsId());
       evaluator.cipherModSwitchToInplace(cK, c2ParmsId);
       if (!hasValidScale(c2.scale(), account.scale_bits)) {

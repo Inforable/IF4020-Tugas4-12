@@ -212,7 +212,6 @@ async function runScenarios(tmpDir: string): Promise<{
   const bob = createClient('standard');
 
   try {
-    // U01 — Activate & initial balance = 0
     const actPayload = alice.activatePayload('alice', 0);
     const actRes = await httpJson(srv.baseUrl, 'POST', '/api/activate', actPayload);
     const chkRes = await httpJson(srv.baseUrl, 'GET', '/api/check-balance?user_id=alice');
@@ -239,7 +238,6 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u01Pass,
     });
 
-    // U04 — Topup berulang (bulat & desimal)
     const top1Req = { user_id: 'alice', amount_ciphertext_b64: alice.encrypt(100000) };
     const top1Res = await httpJson(srv.baseUrl, 'POST', '/api/topup', top1Req);
     const top2Req = { user_id: 'alice', amount_ciphertext_b64: alice.encrypt(12500.75) };
@@ -263,11 +261,10 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u04Pass,
     });
 
-    // U05 — Transaksi (diskon kombinasi, persentase, potongan tetap) & GetTransact
     const txCases = [
-      { product_id: 'PROD-001', qty: 2, discount_code: 'DISC-COMBO10' }, // 22000
-      { product_id: 'PROD-003', qty: 1, discount_code: 'DISC-PCT15' },   // 21250
-      { product_id: 'PROD-002', qty: 2, discount_code: 'DISC-FIX2000' }, // 15000
+      { product_id: 'PROD-001', qty: 2, discount_code: 'DISC-COMBO10' },
+      { product_id: 'PROD-003', qty: 1, discount_code: 'DISC-PCT15' },
+      { product_id: 'PROD-002', qty: 2, discount_code: 'DISC-FIX2000' },
     ];
     let runningRef = refTopup;
     let maxBillErr = new Decimal(0);
@@ -343,7 +340,6 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u05Pass,
     });
 
-    // U02 — Persistensi kunci dan sesi (export keys, restart server, import keys, decrypt)
     const fsDir = path.join(keyDir);
     writeFileSync(path.join(tmpDir, '.marker'), 'ok');
     const { mkdirSync } = await import('node:fs');
@@ -377,7 +373,6 @@ async function runScenarios(tmpDir: string): Promise<{
       aliceReloaded.dispose();
     }
 
-    // U03 — Isolasi antarpengguna (alice vs bob)
     const bobAct = await httpJson(srv.baseUrl, 'POST', '/api/activate', bob.activatePayload('bob', 0));
     const bobTop = await httpJson(srv.baseUrl, 'POST', '/api/topup', {
       user_id: 'bob',
@@ -402,13 +397,12 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u03Pass,
     });
 
-    // U06 — Saldo tidak mencukupi (negatif)
-    const bigProd = getProduct('PROD-004'); // 65000
+    const bigProd = getProduct('PROD-004');
     const u06Req = {
       user_id: 'bob',
       product_id: 'PROD-004',
       discount_code: 'NONE',
-      quantity_ciphertext_b64: bob.encrypt(2), // bill = 130000 > 50000 -> -80000
+      quantity_ciphertext_b64: bob.encrypt(2),
       metadata_ciphertext_b64: bob.encryptVector([bigProd.numeric_id, 2, 0]),
     };
     const u06Res = await httpJson(srv.baseUrl, 'POST', '/api/transact', u06Req);
@@ -426,7 +420,6 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u06Pass,
     });
 
-    // U08 — Muatan & ciphertext tidak valid + malleability contrast
     const beforeBalB64 = String((await httpJson(srv.baseUrl, 'GET', '/api/check-balance?user_id=alice')).json.balance_ciphertext_b64);
     const badJsonRes = await httpJson(srv.baseUrl, 'POST', '/api/topup', undefined, '{invalid-json');
     const badB64Res = await httpJson(srv.baseUrl, 'POST', '/api/topup', {
@@ -440,7 +433,6 @@ async function runScenarios(tmpDir: string): Promise<{
     const afterInvalidBalB64 = String((await httpJson(srv.baseUrl, 'GET', '/api/check-balance?user_id=alice')).json.balance_ciphertext_b64);
     const unchanged = beforeBalB64 === afterInvalidBalB64;
 
-    // Validly loadable substituted ciphertext (proving CKKS lacks built-in integrity/authentication)
     const substitutedCt = alice.encrypt(777);
     const malleableRes = await httpJson(srv.baseUrl, 'POST', '/api/topup', {
       user_id: 'alice',
@@ -467,7 +459,6 @@ async function runScenarios(tmpDir: string): Promise<{
       passed: u08Pass,
     });
 
-    // U10 — Akun belum aktif
     const u10Chk = await httpJson(srv.baseUrl, 'GET', '/api/check-balance?user_id=ghost_user');
     const u10Top = await httpJson(srv.baseUrl, 'POST', '/api/topup', {
       user_id: 'ghost_user',
@@ -518,7 +509,6 @@ async function runE2ePerf(
       const act = await httpJson(srv.baseUrl, 'POST', '/api/activate', client.activatePayload(userId, 100000));
       if (act.status !== 201) throw new Error(`Failed to activate ${userId}: ${act.status}`);
 
-      // Topup E2E (client encrypt -> HTTP -> server eval + SQLite -> HTTP -> client decrypt)
       const topup = await measureRunsAsync(
         async () => {
           const amountB64 = client.encrypt(1000);
@@ -548,7 +538,6 @@ async function runE2ePerf(
         },
       });
 
-      // Transact E2E (client encrypt qty+metadata -> HTTP -> server eval + SQLite -> HTTP -> client decrypt bill+balance)
       const transact = await measureRunsAsync(
         async () => {
           const qtyB64 = client.encrypt(ref.quantity);

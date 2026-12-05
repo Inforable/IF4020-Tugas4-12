@@ -6,7 +6,6 @@ export type ProfileId = 'standard' | 'high_precision';
 
 const seal = await SEAL();
 
-/** Local mini-client: holds the secret key, never sends it to the server. */
 export function createMiniClient(profileId: ProfileId = 'standard') {
   const p = profiles.profiles[profileId];
   const owned: { delete(): void }[] = [];

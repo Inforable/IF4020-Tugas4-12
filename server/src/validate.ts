@@ -1,6 +1,5 @@
 import { badRequest } from './errors.js';
 
-// Equivalent to the contract's RFC 4648 regex, but linear: the grouped form overflows the stack on multi-MB input.
 const B64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 const PROFILES = new Set(['standard', 'high_precision', 'custom']);
 const MIN_SCALE_BITS = 20;

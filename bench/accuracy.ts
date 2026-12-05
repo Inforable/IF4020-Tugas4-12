@@ -264,7 +264,6 @@ function runProfile(
             return;
           }
 
-          // Transact
           const product = getProduct(op.product_id);
           const discount = getDiscount(op.discount_code);
           const qDec = new Decimal(op.quantity);

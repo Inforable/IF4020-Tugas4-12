@@ -61,7 +61,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect(Number.isFinite(body.server_eval_ms)).toBe(true);
     expect(body.server_eval_ms).toBeGreaterThanOrEqual(0);
 
-    // Reference vector: t = (12500 * 2 * (1 - 0.1)) - 500 = 22000; balance = 100000 - 22000 = 78000
     expect(near(alice.decrypt(body.bill_ciphertext_b64), 22000, alice)).toBe(true);
     expect(near(alice.decrypt(body.balance_ciphertext_b64), 78000, alice)).toBe(true);
     expect(near(await balanceOf('alice', alice), 78000, alice)).toBe(true);
@@ -119,7 +118,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
       return (await res.json()).error.code;
     };
 
-    // Malformed JSON & wrong field types
     expect(await code(await post('/api/transact', undefined, '{bad'))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/transact', []))).toBe('VALIDATION_ERROR');
     expect(await code(await post('/api/transact', { ...validReq, user_id: 'bad id!' }))).toBe('VALIDATION_ERROR');
@@ -129,15 +127,12 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     const { metadata_ciphertext_b64: _omitMeta, ...noMeta } = validReq;
     expect(await code(await post('/api/transact', noMeta))).toBe('VALIDATION_ERROR');
 
-    // Catalog lookups
     expect(await code(await post('/api/transact', { ...validReq, product_id: 'PROD-999' }))).toBe('INVALID_PRODUCT');
     expect(await code(await post('/api/transact', { ...validReq, discount_code: 'DISC-NOPE' }))).toBe('INVALID_DISCOUNT');
 
-    // Base64 validation
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: 'not base64!!' }))).toBe('INVALID_BASE64');
     expect(await code(await post('/api/transact', { ...validReq, metadata_ciphertext_b64: 'not base64!!' }))).toBe('INVALID_BASE64');
 
-    // Corrupt / truncated / transparent / non-relinearized (size 3) SEAL ciphertexts
     const garbage = Buffer.from('not a valid seal ciphertext payload').toString('base64');
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: garbage }))).toBe('INVALID_SEAL_OBJECT');
     expect(await code(await post('/api/transact', { ...validReq, metadata_ciphertext_b64: garbage }))).toBe('INVALID_SEAL_OBJECT');
@@ -152,13 +147,11 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     );
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: alice.size3Ciphertext() }))).toBe('INVALID_SEAL_OBJECT');
 
-    // Foreign CKKS context
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: foreign.encrypt(1) }))).toBe('CONTEXT_MISMATCH');
     expect(await code(await post('/api/transact', { ...validReq, metadata_ciphertext_b64: foreign.encryptVector([1, 1, 0]) }))).toBe(
       'CONTEXT_MISMATCH',
     );
 
-    // Scale mismatch (>= 1 bit from scale_bits)
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: alice.encrypt(1, { scaleBits: 43 }) }))).toBe(
       'CONTEXT_MISMATCH',
     );
@@ -166,7 +159,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
       await code(await post('/api/transact', { ...validReq, metadata_ciphertext_b64: alice.encryptVector([1, 1, 0], { scaleBits: 43 }) })),
     ).toBe('CONTEXT_MISMATCH');
 
-    // Insufficient multiplicative depth on quantity_ciphertext_b64 (chainIndex 1 < 2 on standard)
     expect(await code(await post('/api/transact', { ...validReq, quantity_ciphertext_b64: alice.encrypt(1, { modSwitchSteps: 1 }) }))).toBe(
       'CONTEXT_MISMATCH',
     );
@@ -179,7 +171,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect((await post('/api/activate', alice.activatePayload('u05_user', 200000))).status).toBe(201);
     expect(await (await get('/api/get-transact?user_id=u05_user')).json()).toEqual({ user_id: 'u05_user', transactions: [] });
 
-    // 1) Omitted discount_code -> NONE: PROD-002 (8500) * 3 = 25500; balance = 174500
     const rOmitted = await post('/api/transact', {
       user_id: 'u05_user',
       product_id: 'PROD-002',
@@ -191,7 +182,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect(near(alice.decrypt(bOmitted.bill_ciphertext_b64), 25500, alice)).toBe(true);
     expect(near(alice.decrypt(bOmitted.balance_ciphertext_b64), 174500, alice)).toBe(true);
 
-    // 2) null and "" discount_code -> NONE: PROD-001 (12500) * 1 = 12500 each; balance -> 162000 -> 149500
     const rNull = await post('/api/transact', {
       user_id: 'u05_user',
       product_id: 'PROD-001',
@@ -212,7 +202,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect(rEmpty.status).toBe(201);
     expect(near(alice.decrypt((await rEmpty.json()).balance_ciphertext_b64), 149500, alice)).toBe(true);
 
-    // 3) Percentage-only DISC-PCT15 (d = 0.15, k = 0): PROD-003 (25000) * 2 * 0.85 = 42500; balance = 107000
     const rPct = await post('/api/transact', {
       user_id: 'u05_user',
       product_id: 'PROD-003',
@@ -225,7 +214,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect(near(alice.decrypt(bPct.bill_ciphertext_b64), 42500, alice)).toBe(true);
     expect(near(alice.decrypt(bPct.balance_ciphertext_b64), 107000, alice)).toBe(true);
 
-    // 4) Fixed-only DISC-FIX2000 (d = 0, k = 2000): PROD-005 (42000) * 1 - 2000 = 40000; balance = 67000
     const rFix = await post('/api/transact', {
       user_id: 'u05_user',
       product_id: 'PROD-005',
@@ -239,7 +227,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
     expect(near(alice.decrypt(bFix.balance_ciphertext_b64), 67000, alice)).toBe(true);
     expect(near(await balanceOf('u05_user', alice), 67000, alice)).toBe(true);
 
-    // Verify chronological ASC ordering in GetTransact across all 5 purchases
     const hist = await (await get('/api/get-transact?user_id=u05_user')).json();
     expect(hist.transactions).toHaveLength(5);
     const expectedBills = [25500, 12500, 12500, 42500, 40000];
@@ -269,8 +256,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
       try {
         expect((await post('/api/activate', client.activatePayload(userId, 150000))).status).toBe(201);
 
-        // Purchase 1: PROD-004 (65000) * 1 with DISC-VIP20 (d=0.2, k=1500) -> 65000*0.8 - 1500 = 50500; bal = 99500
-        // On high_precision (top level 3), send quantity mod-switched once (chainIndex = 2) to exercise pIdx > qIdx & balIdx < billIdx later
         const qOpts = profile === 'high_precision' ? { modSwitchSteps: 1 } : undefined;
         const r1 = await post('/api/transact', {
           user_id: userId,
@@ -282,8 +267,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
         expect(r1.status).toBe(201);
         expect(near(client.decrypt((await r1.json()).balance_ciphertext_b64), 99500, client)).toBe(true);
 
-        // Purchase 2..4 with fresh top-level quantities (3 more consecutive purchases -> 4 total)
-        // Each: PROD-001 (12500) * 2 with DISC-COMBO10 -> 22000; balances: 77500 -> 55500 -> 33500
         const expectedBalances = [77500, 55500, 33500];
         const txIds: string[] = [];
         for (const expectedBal of expectedBalances) {
@@ -301,7 +284,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
           expect(near(client.decrypt(b.balance_ciphertext_b64), expectedBal, client)).toBe(true);
         }
 
-        // Topup after depth-0 balance still works seamlessly: 33500 + 16500 = 50000
         const topRes = await post('/api/topup', {
           user_id: userId,
           amount_ciphertext_b64: client.encrypt(16500),
@@ -320,7 +302,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
   it('U06: allows insufficient-balance purchase without server decryption and yields a negative decrypted balance', async () => {
     expect((await post('/api/activate', alice.activatePayload('u06_user', 10000))).status).toBe(201);
 
-    // Purchase PROD-004 (65000) * 1 with NONE -> bill = 65000, balance = 10000 - 65000 = -55000
     const res = await post('/api/transact', {
       user_id: 'u06_user',
       product_id: 'PROD-004',
@@ -363,7 +344,6 @@ describe('POST /api/transact & GET /api/get-transact', () => {
       );
       expect(getAccount(atomicDb, 'u1')?.balance_ciphertext_b64).toBe('AFTER_FIRST_TX==');
 
-      // Second call reuses tx_id 'tx_dup': updateBalance runs first, then INSERT INTO transactions throws UNIQUE error
       expect(() =>
         recordTransaction(
           atomicDb,

@@ -16,9 +16,9 @@ import {
 } from '../components.js';
 import { element, escapeHtml, formatDateTime, formatRaw, formatRupiahCents, nextPaint, ref } from '../dom.js';
 
-const money = (value: number) => (Number.isFinite(value) ? formatRupiahCents(value) : '—');
+const money = (value: number) => (Number.isFinite(value) ? formatRupiahCents(value) : '-');
 const shortId = (id: string) => (id.length > 14 ? `${id.slice(0, 11)}…` : id);
-const raw = (value: number) => (Number.isFinite(value) ? formatRaw(value) : '—');
+const raw = (value: number) => (Number.isFinite(value) ? formatRaw(value) : '-');
 
 export const historyPage: Page = {
   route: '/riwayat',
@@ -141,9 +141,9 @@ export const historyPage: Page = {
               <td>${index + 1}</td>
               <td class="nowrap"><code title="${escapeHtml(row.record.tx_id)}">${escapeHtml(shortId(row.record.tx_id))}</code></td>
               <td class="nowrap">${escapeHtml(formatDateTime(row.record.created_at))}</td>
-              <td>${row.product ? `${escapeHtml(row.product.product_id)}<div class="muted small">${escapeHtml(row.product.name)}</div>` : '—'}</td>
-              <td class="num">${row.quantity.value ?? '—'}</td>
-              <td class="nowrap">${row.discount ? escapeHtml(row.discount.discount_code === 'NONE' ? 'Tanpa diskon' : row.discount.discount_code) : '—'}</td>
+              <td>${row.product ? `${escapeHtml(row.product.product_id)}<div class="muted small">${escapeHtml(row.product.name)}</div>` : '-'}</td>
+              <td class="num">${row.quantity.value ?? '-'}</td>
+              <td class="nowrap">${row.discount ? escapeHtml(row.discount.discount_code === 'NONE' ? 'Tanpa diskon' : row.discount.discount_code) : '-'}</td>
               <td class="num nowrap"><code>${escapeHtml(raw(row.bill.raw))}</code></td>
               <td class="num nowrap">${escapeHtml(money(row.bill.cents))}</td>
               <td data-ref="status"></td>

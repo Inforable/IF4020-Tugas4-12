@@ -198,7 +198,7 @@ export const accountsPage: Page = {
       event.preventDefault();
       const userId = String(userInput.value ?? '').trim();
       if (!USER_ID_PATTERN.test(userId)) {
-        userInput.setCustomValidity('user_id harus 1–64 karakter: huruf, angka, _ atau -.');
+        userInput.setCustomValidity('user_id harus 1 sampai 64 karakter: huruf, angka, _ atau -.');
         userInput.reportValidity();
         return;
       }

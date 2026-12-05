@@ -85,10 +85,8 @@ describe('POST /api/topup', () => {
     const truncated = alice.encrypt(10).slice(0, 40);
     expect(await code(await post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: truncated }))).toBe('INVALID_SEAL_OBJECT');
 
-    // Ciphertext from a different CKKS context
     expect(await code(await post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: foreign.encrypt(10) }))).toBe('CONTEXT_MISMATCH');
 
-    // Ciphertext in same context but scale differs by >= 1 bit
     expect(
       await code(await post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: alice.encrypt(10, { scaleBits: 43 }) })),
     ).toBe('CONTEXT_MISMATCH');
@@ -101,7 +99,6 @@ describe('POST /api/topup', () => {
     const topLevel = alice.chainIndexOf(await checkBalanceRaw('level_user'));
     expect(topLevel).toBe(2);
 
-    // 1) Incoming c_amount at lower level (chainIndex 1) than stored c_balance (chainIndex 2)
     const r1 = await post('/api/topup', {
       user_id: 'level_user',
       amount_ciphertext_b64: alice.encrypt(500.25, { modSwitchSteps: 1 }),
@@ -111,7 +108,6 @@ describe('POST /api/topup', () => {
     expect(alice.chainIndexOf(b1.balance_ciphertext_b64)).toBe(1);
     expect(near(alice.decrypt(b1.balance_ciphertext_b64), 1500.25, alice)).toBe(true);
 
-    // 2) Fresh top-up (chainIndex 2) onto modulus-switched lower-level stored balance (chainIndex 1)
     const r2 = await post('/api/topup', {
       user_id: 'level_user',
       amount_ciphertext_b64: alice.encrypt(249.75),
@@ -121,7 +117,6 @@ describe('POST /api/topup', () => {
     expect(alice.chainIndexOf(b2.balance_ciphertext_b64)).toBe(1);
     expect(near(alice.decrypt(b2.balance_ciphertext_b64), 1750, alice)).toBe(true);
 
-    // 3) Slightly drifted scale (< 1 bit from 2^45) still aligns and adds accurately
     const r3 = await post('/api/topup', {
       user_id: 'level_user',
       amount_ciphertext_b64: alice.encrypt(250, { scaleBits: alice.scaleBits + 0.0001 }),
@@ -151,7 +146,6 @@ describe('POST /api/topup', () => {
           expect(near(client.decrypt(body.balance_ciphertext_b64), expected, client)).toBe(true);
         }
 
-        // Also verify top-up onto a lower-level balance on this profile
         const dropRes = await post('/api/topup', {
           user_id: userId,
           amount_ciphertext_b64: client.encrypt(100.5, { modSwitchSteps: 1 }),
