@@ -10,6 +10,7 @@ import { ApiClient, type Catalog } from '../../client/src/api.js';
 import type { CkksProfile } from '../../client/src/crypto/index.js';
 import {
   batchHeadroom,
+  billModulusBits,
   getTransactions,
   HEADROOM_SAFETY,
   HeadroomError,
@@ -105,11 +106,14 @@ describe('SIMD batch dari klien (A-12)', () => {
     expect(result.mismatchCount).toBe(0);
   });
 
-  it('menghitung headroom dari q₀ dan scale: slot_count × 2^(q₀ − scale − 1)', () => {
+  it('menghitung headroom dari modulus sisa setelah dua perkalian: slot_count × 2^(bit_sisa − scale − 1)', () => {
+    expect(billModulusBits(profiles.standard)).toBe(60);
+    expect(billModulusBits(profiles.high_precision)).toBe(110);
     const headroom = batchHeadroom(profiles.standard, 4096, [22000, -500]);
     expect(headroom.limit).toBe(4096 * 2 ** 14 * HEADROOM_SAFETY);
     expect(headroom.sumAbs).toBe(22500);
     expect(headroom.fits).toBe(true);
+    expect(batchHeadroom(profiles.high_precision, 8192, [600_000_000]).fits).toBe(true);
   });
 
   it('batch N/2 slot yang melebihi headroom ditahan sebelum dikirim, dan bila dipaksa setiap slot bergeser', async () => {
@@ -126,10 +130,26 @@ describe('SIMD batch dari klien (A-12)', () => {
     expect(forced.response.batch_size).toBe(alice.ctx.slotCount);
     expect(forced.padding).toHaveLength(0);
     expect(forced.mismatchCount).toBeGreaterThan(0);
-    const shift = 2 ** (profiles.standard.coeff_modulus_bits[0] - profiles.standard.scale_bits);
+    const shift = 2 ** (billModulusBits(profiles.standard) - profiles.standard.scale_bits);
     const offsets = forced.slots.slice(0, 16).map((s) => (s.check.expected - s.bill.raw) / shift);
     for (const k of offsets) expect(Math.abs(k - Math.round(k))).toBeLessThan(0.01);
   }, 60_000);
+
+  it('high_precision: batch penuh N/2 slot masih di dalam headroom dan tepat di setiap slot', async () => {
+    const other = new AccountManager(await openAccountStore(new IDBFactory()), profiles);
+    try {
+      await activateAccount(other, api, 'carol', 'high_precision');
+      const carol = other.current!;
+      let seed = 13;
+      const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+      const result = await simdBatch(carol, api, catalog, randomOrders(catalog, carol.ctx.slotCount, 10, random));
+      expect(result.response.batch_size).toBe(8192);
+      expect(result.headroom.fits).toBe(true);
+      expect(result.mismatchCount).toBe(0);
+    } finally {
+      other.dispose();
+    }
+  }, 120_000);
 
   it('menolak batch kosong, melebihi N/2, atau berisi item tidak valid sebelum dikirim', async () => {
     const count = api.lastExchange;

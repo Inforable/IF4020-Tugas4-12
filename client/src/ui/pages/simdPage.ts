@@ -1,6 +1,7 @@
 import type { Catalog } from '../../api.js';
 import {
   batchHeadroom,
+  billModulusBits,
   expectedBill,
   HeadroomError,
   loadCatalog,
@@ -393,8 +394,8 @@ export const simdPage: Page = {
           callout(
             'danger',
             `<strong>Batch dikirim melebihi headroom modulus.</strong> Σ |tagihan| ≈ ${escapeHtml(formatRupiah(outcome.headroom.sumAbs))} melampaui batas
-            ${escapeHtml(formatRupiah(outcome.headroom.limit))}. Setelah dua kali rescale hanya modulus q₀ yang tersisa, sehingga koefisien
-            polinomial melewati q₀/2 dan seluruh slot bergeser kelipatan 2<sup>${session.ctx.profile.coeff_modulus_bits[0] - meta.scale_bits}</sup>.`,
+            ${escapeHtml(formatRupiah(outcome.headroom.limit))}. Setelah dua kali rescale modulus yang tersisa hanya ${billModulusBits(session.ctx.profile)} bit, sehingga koefisien
+            polinomial melewati q/2 dan seluruh slot bergeser kelipatan 2<sup>${billModulusBits(session.ctx.profile) - meta.scale_bits}</sup>.`,
             'circle-xmark',
           ),
         );
@@ -433,8 +434,8 @@ export const simdPage: Page = {
               <strong>Batch ditahan sebelum dikirim.</strong> <span data-ref="message"></span>
             </div>
             <div class="small">
-              Profil <code>${escapeHtml(meta.profile_id)}</code> memakai q₀ = ${session.ctx.profile.coeff_modulus_bits[0]} bit dan scale 2<sup>${meta.scale_bits}</sup>,
-              sehingga sesudah dua perkalian setiap koefisien hanya boleh ±2<sup>${session.ctx.profile.coeff_modulus_bits[0] - meta.scale_bits - 1}</sup> × scale.
+              Pada profil <code>${escapeHtml(meta.profile_id)}</code> modulus yang tersisa sesudah dua perkalian tinggal ${billModulusBits(session.ctx.profile)} bit dengan scale 2<sup>${meta.scale_bits}</sup>,
+              sehingga setiap koefisien hanya boleh ±2<sup>${billModulusBits(session.ctx.profile) - meta.scale_bits - 1}</sup> × scale.
               Koefisien ≈ Σ slot / ${capacity.toLocaleString('id-ID')}, jadi jumlah tagihan seluruh slot dibatasi, bukan hanya jumlah slot.
               Kurangi item atau kuantitas, atau pakai profil <code>high_precision</code>.
             </div>
