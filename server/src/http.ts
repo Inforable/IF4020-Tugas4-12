@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { ApiError, badRequest, notFound } from './errors.js';
 
-export const MAX_BODY_BYTES = 64 * 1024 * 1024; // contract minimum is 32 MiB
+export const MAX_BODY_BYTES = 64 * 1024 * 1024;
 
 export interface Req {
   query: URLSearchParams;

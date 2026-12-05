@@ -39,7 +39,7 @@ const VERIFY_TOLERANCE = 1e-3;
 
 export function validateUserId(userId: string): string {
   if (!USER_ID_PATTERN.test(userId)) {
-    throw new Error('user_id harus 1–64 karakter: huruf, angka, "_" atau "-".');
+    throw new Error('user_id harus 1 sampai 64 karakter: huruf, angka, "_" atau "-".');
   }
   return userId;
 }

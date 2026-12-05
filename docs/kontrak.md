@@ -1,4 +1,4 @@
-# Kontrak Teknis Bersama — Tugas 4 IF4020 (Toko Daring FHE CKKS)
+# Kontrak Teknis Bersama: Tugas 4 IF4020 (Toko Daring FHE CKKS)
 
 > **Status:** FROZEN (`v1.0.0`)
 > Semua komponen (`client/`, `server/`, `bench/`, `tests/`) wajib mematuhi kontrak ini. Perubahan pada kontrak wajib disepakati bersama dan diperbarui di berkas ini.
@@ -45,7 +45,7 @@ Versi `7.0.0` mengekspos binding C++ Emscripten Microsoft SEAL 4.1.2 secara lang
 ├── client/          # Aplikasi GUI Web & manajemen kunci lokal (Anggota A)
 ├── server/          # Layanan HTTP REST API, evaluator CKKS, & SQLite (Anggota B)
 ├── bench/           # Benchmark performa, akurasi rangkaian transaksi, U07, U09, & modul SIMD (Anggota C)
-├── tests/           # Skrip pengujian end-to-end U01–U10 & fixture kontrak
+├── tests/           # Skrip pengujian end-to-end U01 sampai U10 & fixture kontrak
 │   └── fixtures/    # Contoh JSON request/response beku untuk mock server & dasar skrip uji
 ├── config/
 │   └── ckks-profiles.json  # Dua profil parameter CKKS & vektor perhitungan acuan
@@ -119,14 +119,14 @@ Slot 2: discount_numeric_id  (bilangan bulat >= 0 sesuai data/catalog.json; 0 = 
 ### 5.3 Pemetaan Katalog & Aturan Pembulatan Pemulihan ID
 Pemetaan resmi tersimpan di `data/catalog.json`:
 - **Produk (`product_id` <-> `numeric_id`):**
-  - `"PROD-001"` <-> `1` (Rp12.500 — *produk contoh perhitungan acuan*)
+  - `"PROD-001"` <-> `1` (Rp12.500, *produk contoh perhitungan acuan*)
   - `"PROD-002"` <-> `2` (Rp8.500)
   - `"PROD-003"` <-> `3` (Rp25.000)
   - `"PROD-004"` <-> `4` (Rp65.000)
   - `"PROD-005"` <-> `5` (Rp42.000)
 - **Diskon (`discount_code` <-> `numeric_id`):**
   - `"NONE"` (atau string kosong `""` / `null` / tidak diisi) <-> `0` (`rate = 0.0`, `fixed_cut = 0`)
-  - `"DISC-COMBO10"` <-> `1` (`rate = 0.1`, `fixed_cut = 500` — *diskon contoh perhitungan acuan*)
+  - `"DISC-COMBO10"` <-> `1` (`rate = 0.1`, `fixed_cut = 500`, *diskon contoh perhitungan acuan*)
   - `"DISC-PCT15"` <-> `2` (`rate = 0.15`, `fixed_cut = 0`)
   - `"DISC-FIX2000"` <-> `3` (`rate = 0.0`, `fixed_cut = 2000`)
   - `"DISC-VIP20"` <-> `4` (`rate = 0.2`, `fixed_cut = 1500`)
@@ -157,8 +157,8 @@ Pemetaan resmi tersimpan di `data/catalog.json`:
 
 | Kondisi | HTTP Status | `error.code` |
 |---|---|---|
-| Operasi pembacaan / pembaruan berhasil (`CheckBalance`, `Topup`, `GetTransact`, `Catalog`, `SIMD`) | **`200 OK`** | — |
-| Pembuatan sumber daya baru berhasil (`Activate`, `Transact`) | **`201 Created`** | — |
+| Operasi pembacaan / pembaruan berhasil (`CheckBalance`, `Topup`, `GetTransact`, `Catalog`, `SIMD`) | **`200 OK`** | - |
+| Pembuatan sumber daya baru berhasil (`Activate`, `Transact`) | **`201 Created`** | - |
 | JSON rusak, field hilang, atau tipe data salah | **`400 Bad Request`** | `"VALIDATION_ERROR"` |
 | String bukan Base64 standar RFC 4648 yang valid | **`400 Bad Request`** | `"INVALID_BASE64"` |
 | Deserialisasi objek SEAL gagal atau parameter melanggar `tc128` | **`400 Bad Request`** | `"INVALID_SEAL_OBJECT"` |
@@ -184,7 +184,7 @@ Semua respons `400` dan `404` wajib memakai struktur JSON seragam dan **tidak bo
 
 ### 6.3 Detail Endpoint Wajib (5 Layanan Utama)
 
-#### 1) `Activate` — `POST /api/activate`
+#### 1) `Activate`: `POST /api/activate`
 Mendaftarkan akun baru beserta parameter publik CKKS, `pk`, `rk`, dan ciphertext saldo awal nol.
 
 - **Request Body:**
@@ -214,7 +214,7 @@ Mendaftarkan akun baru beserta parameter publik CKKS, `pk`, `rk`, dan ciphertext
 }
 ```
 
-#### 2) `CheckBalance` — `GET /api/check-balance?user_id=<id>`
+#### 2) `CheckBalance`: `GET /api/check-balance?user_id=<id>`
 Mengambil ciphertext saldo terkini milik `user_id` untuk didekripsi di klien.
 
 - **Query Parameter:** `user_id` (wajib).
@@ -227,7 +227,7 @@ Mengambil ciphertext saldo terkini milik `user_id` untuk didekripsi di klien.
 }
 ```
 
-#### 3) `Topup` — `POST /api/topup`
+#### 3) `Topup`: `POST /api/topup`
 Menambahkan ciphertext nominal pengisian ke ciphertext saldo secara homomorfik (`c_b' = c_b ⊕ c_topup`).
 
 - **Request Body:**
@@ -250,7 +250,7 @@ Menambahkan ciphertext nominal pengisian ke ciphertext saldo secara homomorfik (
 }
 ```
 
-#### 4) `Transact` — `POST /api/transact`
+#### 4) `Transact`: `POST /api/transact`
 Menghitung tagihan $t = (p \times q \times (1 - d)) - k$ melalui **dua tingkat perkalian ciphertext dengan ciphertext**, mengurangi saldo secara homomorfik, dan menyimpan pembaruan saldo beserta riwayat secara **atomik**.
 
 - **Request Body:**
@@ -285,7 +285,7 @@ Menghitung tagihan $t = (p \times q \times (1 - d)) - k$ melalui **dua tingkat p
 }
 ```
 
-#### 5) `GetTransact` — `GET /api/get-transact?user_id=<id>`
+#### 5) `GetTransact`: `GET /api/get-transact?user_id=<id>`
 Mengambil daftar riwayat transaksi terenkripsi milik `user_id` secara berurutan dari terlama ke terbaru (`ASC`).
 
 - **Query Parameter:** `user_id` (wajib).
@@ -309,13 +309,13 @@ Mengambil daftar riwayat transaksi terenkripsi milik `user_id` secara berurutan 
 
 ### 6.4 Endpoint Pendukung & Bonus SIMD
 
-#### 6) `Catalog` — `GET /api/catalog`
+#### 6) `Catalog`: `GET /api/catalog`
 Mengembalikan isi katalog publik non-sensitif dari `data/catalog.json` (`200 OK`) agar GUI klien dan skrip uji selalu membaca daftar produk, kode diskon, dan pemetaan ID numerik yang identik.
 
-#### 7) `Health` — `GET /api/health`
+#### 7) `Health`: `GET /api/health`
 Mengembalikan `200 OK` dengan `{ "status": "ok" }` untuk pemeriksaan kesiapan proses server pada skrip otomatis.
 
-#### 8) Bonus SIMD Batching — `POST /api/simd/transact-batch`
+#### 8) Bonus SIMD Batching: `POST /api/simd/transact-batch`
 Menghitung beberapa tagihan sekaligus dalam **satu `Ciphertext` terkemas (packed SIMD slots)** menggunakan kunci milik `user_id` tanpa memperbarui saldo maupun riwayat transaksi.
 
 - **Request Body:**

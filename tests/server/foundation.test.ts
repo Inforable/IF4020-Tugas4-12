@@ -23,7 +23,6 @@ const post = (path: string, body: unknown, raw?: string) =>
   fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: raw ?? JSON.stringify(body) });
 const get = (path: string) => fetch(base + path);
 type Client = ReturnType<typeof createMiniClient>;
-/** Fetch the user's balance ciphertext via the API and decrypt it with `client`'s key. */
 const balanceOf = async (userId: string, client: Client) =>
   client.decrypt((await (await get(`/api/check-balance?user_id=${userId}`)).json()).balance_ciphertext_b64);
 const near = (actual: number, expected: number, client: Client) => Math.abs(actual - expected) < client.tolerance;
@@ -92,7 +91,6 @@ describe('activate & check-balance', () => {
     expect((await post('/api/activate', bob.activatePayload('bob', 5000))).status).toBe(201);
     expect(near(await balanceOf('bob', bob), 5000, bob)).toBe(true);
     expect(near(await balanceOf('alice', alice), 0, alice)).toBe(true);
-    // bob's key cannot read alice's ~0 balance: it throws or yields noise
     const aliceCt = (await (await get('/api/check-balance?user_id=alice')).json()).balance_ciphertext_b64;
     let seen: number;
     try {
@@ -159,10 +157,8 @@ describe('activate validation', () => {
     const garbage = Buffer.from('hello world, definitely not seal').toString('base64');
     expect(await code(await post('/api/activate', { ...ok, ckks_params_b64: garbage }))).toBe('INVALID_SEAL_OBJECT');
     expect(await code(await post('/api/activate', { ...ok, relin_key_b64: garbage }))).toBe('INVALID_SEAL_OBJECT');
-    // ciphertext from a different context
     const foreign = other.activatePayload('v3').initial_balance_ciphertext_b64;
     expect(await code(await post('/api/activate', { ...ok, initial_balance_ciphertext_b64: foreign }))).toBe('INVALID_SEAL_OBJECT');
-    // declared scale_bits does not match ciphertext scale
     expect(await code(await post('/api/activate', { ...ok, scale_bits: 40 }))).toBe('INVALID_SEAL_OBJECT');
   });
   it('rejects malformed JSON and wrong Content-Type', async () => {

@@ -69,7 +69,6 @@ const post = (path: string, body: unknown, raw?: string, contentType = 'applicat
   makeHttpClient(base).post(path, body, raw, contentType);
 const get = (path: string) => makeHttpClient(base).get(path);
 
-/** Executes a request that must fail with `expectedStatus`/`expectedCode` and asserts zero SQLite mutation. */
 async function expectRejectedUnchanged(
   sendReq: () => Promise<Response>,
   expectedStatus: 400 | 404,
@@ -98,26 +97,22 @@ function buildAdversarialSealPayloads(validParamsB64: string, validCtB64: string
   return withScope((scope) => {
     const zstd = seal.ComprModeType.zstd;
 
-    // N=8192 allows <= 218 bits at tc128; 240 bits violates 128-bit RLWE security
     const insecureParms = scope.own(new seal.EncryptionParameters(seal.SchemeType.ckks));
     insecureParms.setPolyModulusDegree(8192);
     insecureParms.setCoeffModulus(scope.own(seal.CoeffModulus.Create(8192, Int32Array.from([60, 60, 60, 60]))));
     const insecureParmsB64 = insecureParms.saveToBase64(zstd);
 
-    // Wrong scheme (BFV instead of CKKS)
     const bfvParms = scope.own(new seal.EncryptionParameters(seal.SchemeType.bfv));
     bfvParms.setPolyModulusDegree(8192);
     bfvParms.setCoeffModulus(scope.own(seal.CoeffModulus.BFVDefault(8192, seal.SecLevelType.tc128)));
     bfvParms.setPlainModulus(scope.own(seal.PlainModulus.Batching(8192, 20)));
     const bfvParmsB64 = bfvParms.saveToBase64(zstd);
 
-    // Valid CKKS at tc128, but multiplicative depth 1 (< 2 required)
     const shallowParms = scope.own(new seal.EncryptionParameters(seal.SchemeType.ckks));
     shallowParms.setPolyModulusDegree(8192);
     shallowParms.setCoeffModulus(scope.own(seal.CoeffModulus.Create(8192, Int32Array.from([60, 45, 60]))));
     const shallowParmsB64 = shallowParms.saveToBase64(zstd);
 
-    // Ciphertext with NaN scale (deserializes in SEAL, must be rejected by hasValidScale)
     const validParms = scope.own(new seal.EncryptionParameters(seal.SchemeType.ckks));
     validParms.loadFromBase64(validParamsB64);
     const ctx = scope.own(new seal.SEALContext(validParms, true, seal.SecLevelType.tc128));
@@ -159,7 +154,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
   beforeAll(async () => {
     expect((await post('/api/activate', std.activatePayload('alice', 100000))).status).toBe(201);
     expect((await post('/api/activate', hp.activatePayload('bob_hp', 10000))).status).toBe(201);
-    // Seed one real transaction for alice so transactions row count (> 0) is also verified unchanged
     const seedTx = await post('/api/transact', {
       user_id: 'alice',
       product_id: 'PROD-001',
@@ -202,10 +196,8 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       await expectRejectedUnchanged(() => post('/api/activate', { ...validAct, [secretField]: 'AAAA' }), 400, 'VALIDATION_ERROR');
     }
 
-    // Duplicate activation on alice
     await expectRejectedUnchanged(() => post('/api/activate', std.activatePayload('alice', 999999)), 400, 'ACCOUNT_ALREADY_ACTIVE');
 
-    // Topup: missing fields, wrong types, secret key fields
     await expectRejectedUnchanged(() => post('/api/topup', {}), 400, 'VALIDATION_ERROR');
     await expectRejectedUnchanged(() => post('/api/topup', { user_id: 123, amount_ciphertext_b64: std.encrypt(10) }), 400, 'VALIDATION_ERROR');
     await expectRejectedUnchanged(() => post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: null }), 400, 'VALIDATION_ERROR');
@@ -216,7 +208,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       'VALIDATION_ERROR',
     );
 
-    // Transact: missing fields, wrong types, unknown catalog entries, secret key fields
     const validTx = {
       user_id: 'alice',
       product_id: 'PROD-001',
@@ -249,7 +240,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       await expectRejectedUnchanged(() => get(`${ep}?user_id=alice&unexpected=1`), 400, 'VALIDATION_ERROR');
     }
 
-    // POST endpoints must reject unexpected query strings too
     const validAct = std.activatePayload('query_post_candidate');
     await expectRejectedUnchanged(() => post('/api/activate?user_id=alice', validAct), 400, 'VALIDATION_ERROR');
     await expectRejectedUnchanged(
@@ -382,7 +372,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
   it('returns 400 CONTEXT_MISMATCH on cross-profile ciphertexts (N=16384 <-> N=8192), wrong scale, and chainIndex < 2 on Transact without mutating SQLite', async () => {
     const leaksBefore = leakCount();
 
-    // N=16384 ciphertext sent to N=8192 account ('alice')
     await expectRejectedUnchanged(
       () => post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: hp.encrypt(500) }),
       400,
@@ -413,7 +402,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       'CONTEXT_MISMATCH',
     );
 
-    // N=8192 ciphertext sent to N=16384 account ('bob_hp')
     await expectRejectedUnchanged(
       () => post('/api/topup', { user_id: 'bob_hp', amount_ciphertext_b64: std.encrypt(500) }),
       400,
@@ -432,7 +420,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       'CONTEXT_MISMATCH',
     );
 
-    // Insufficient multiplicative depth (chainIndex < 2) on Transact
     for (const steps of [1, 2]) {
       await expectRejectedUnchanged(
         () =>
@@ -462,7 +449,6 @@ describe('U08 & U10 boundary hardening and non-mutation across all 5 mandatory e
       );
     }
 
-    // Incompatible scale (>= 1 bit away from account scale_bits)
     await expectRejectedUnchanged(
       () => post('/api/topup', { user_id: 'alice', amount_ciphertext_b64: std.encrypt(10, { scaleBits: 43 }) }),
       400,
@@ -606,8 +592,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
         return { status: res.status, json: await res.json() };
       };
 
-      // Distinctive sentinel values for Alice:
-      // initial = 0, topup = 987654.32, PROD-001 (12500) * qty 7 * (1 - 0.1) - 500 = 78250, final balance = 909404.32
       expect((await auditPost('/api/activate', alice.activatePayload('audit_alice', 0))).status).toBe(201);
       expect((await auditPost('/api/topup', { user_id: 'audit_alice', amount_ciphertext_b64: alice.encrypt(987654.32) })).status).toBe(200);
       expect(
@@ -635,8 +619,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       expect(near(aliceMeta[1], 7, alice)).toBe(true);
       expect(Math.round(aliceMeta[2])).toBe(1);
 
-      // Distinctive sentinel values for Bob (independent keypair):
-      // initial = 432109.75, topup = 345678.5 -> 777788.25; PROD-004 (65000) * qty 13.25 * 0.8 - 1500 = 687500; final = 90288.25
       expect((await auditPost('/api/activate', bob.activatePayload('audit_bob', 432109.75))).status).toBe(201);
       expect((await auditPost('/api/topup', { user_id: 'audit_bob', amount_ciphertext_b64: bob.encrypt(345678.5) })).status).toBe(200);
       expect(
@@ -660,13 +642,11 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       expect(bobHist.json.transactions).toHaveLength(1);
       expect(near(bob.decrypt(bobHist.json.transactions[0].bill_ciphertext_b64), 687500, bob)).toBe(true);
 
-      // Trigger 400 and 404 error paths containing sentinel numbers in malformed inputs to verify error messages never echo them
       expect((await auditPost('/api/topup', { user_id: 'audit_alice', amount_ciphertext_b64: '987654.32' })).status).toBe(400);
       expect((await auditPost('/api/topup', { user_id: 'audit_alice', amount_ciphertext_b64: 987654.32 })).status).toBe(400);
       expect((await auditPost('/api/transact', undefined, '{"amount":987654.32,"qty":7')).status).toBe(400);
       expect((await auditGet('/api/check-balance?user_id=missing_user')).status).toBe(404);
 
-      // Probe potential decryption endpoints: none may exist on the server
       for (const probePath of ['/api/decrypt', '/decrypt', '/api/debug/decrypt', '/api/check-balance/decrypt', '/api/transact/decrypt']) {
         const pPost = await auditPost(probePath, { ciphertext_b64: aliceBal.json.balance_ciphertext_b64 });
         expect(pPost.status).toBe(404);
@@ -689,7 +669,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       const dbBytes = readFileSync(auditDbPath);
       const combinedDbBytes = Buffer.concat([dbBytes, liveWalBytes]);
 
-      // Positive control: prove the persisted SQLite file genuinely holds the accounts and transactions
       expect(dbBytes.byteLength).toBeGreaterThan(100_000);
       expect(dbBytes.includes(Buffer.from('audit_alice', 'utf8'))).toBe(true);
       expect(dbBytes.includes(Buffer.from('audit_bob', 'utf8'))).toBe(true);
@@ -713,7 +692,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       ];
       const sentinelNumericValues = [987654.32, 7, 78250, 909404.32, 432109.75, 345678.5, 777788.25, 13.25, 687500, 90288.25];
 
-      // 1) Inspect raw SQLite file & WAL bytes (UTF-8 strings, UTF-16LE strings, and 8-byte IEEE-754 Float64 BE/LE)
       for (const s of sentinelStrings) {
         expect(combinedDbBytes.includes(Buffer.from(s, 'utf8')), `UTF-8 sentinel '${s}' leaked in SQLite bytes`).toBe(false);
         expect(combinedDbBytes.includes(Buffer.from(s, 'utf16le')), `UTF-16LE sentinel '${s}' leaked in SQLite bytes`).toBe(false);
@@ -724,7 +702,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
         expect(combinedDbBytes.includes(le), `Float64LE(${n}) leaked in SQLite bytes`).toBe(false);
       }
 
-      // 2) Inspect SQLite schema & every column value directly (including exact check for quantity 7)
       const checkDb = new DatabaseSync(auditDbPath);
       try {
         const tables = (
@@ -770,7 +747,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
         checkDb.close();
       }
 
-      // 3) Inspect captured server stdout/stderr logs and all HTTP response bodies
       expect(stderrLogs).toBe('');
       expect(stdoutLogs.trim()).toBe(`FHE server listening on ${serverUrl}`);
       const requestLifecycleLogs = stdoutLogs.replace(`FHE server listening on ${serverUrl}`, '').trim();
@@ -788,7 +764,6 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
         }
       }
 
-      // 4) Static source audit: server/src must never instantiate or call SEAL Decryptor or SecretKey APIs
       const serverSrcFiles = collectTsFiles(join(repoRoot, 'server/src'));
       expect(serverSrcFiles.length).toBeGreaterThan(0);
       for (const file of serverSrcFiles) {

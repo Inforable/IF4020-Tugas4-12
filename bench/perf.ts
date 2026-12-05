@@ -72,7 +72,6 @@ function benchProfile(
     return stats;
   };
 
-  // 1. Keygen (separated from service operations)
   record('keygen', 'keygen_total', () => {
     withScope((scope) => {
       const { context } = createProfileContext(scope, profile);
@@ -83,7 +82,6 @@ function benchProfile(
     });
   });
 
-  // Shared context & keys for client crypto, server eval, and artifact size measurements
   withScope((scope) => {
     const { parms, context } = createProfileContext(scope, profile);
     const keygen = scope.own(new seal.KeyGenerator(context));
@@ -109,7 +107,6 @@ function benchProfile(
     const ctQuantity = encryptVec(scope, [ref.quantity]);
     const ctMetadata = encryptVec(scope, [...ref.expected_metadata_vector]);
 
-    // 2. Client Cryptography (no network)
     record('client_crypto', 'encode_encrypt_scalar', () => {
       withScope((s) => {
         encryptVec(s, [ref.quantity]);
@@ -138,7 +135,6 @@ function benchProfile(
       });
     });
 
-    // 3. Server Evaluation (standalone, no network / no DB)
     const ctBalanceFreshB64 = ctBalanceFresh.saveToBase64(ZSTD);
     const ctTopupB64 = ctTopupAmount.saveToBase64(ZSTD);
     const ctQuantityB64 = ctQuantity.saveToBase64(ZSTD);
@@ -149,7 +145,6 @@ function benchProfile(
       return ct;
     };
 
-    // Precompute intermediate ciphertexts once for granular step timing
     const ctPriceFixture = encryptVec(scope, [ref.unit_price]);
     const ctOneMinusDFixture = encryptVec(scope, [1 - ref.discount_rate]);
     const ctFixedCutFixture = encryptVec(scope, [ref.fixed_cut]);
@@ -213,7 +208,6 @@ function benchProfile(
       return stats;
     };
 
-    // 3a. Topup (align + add, excluding Base64/zstd deserialization)
     recordWithSetup(
       'server_eval',
       'topup_add',
@@ -228,7 +222,6 @@ function benchProfile(
       ({ s }) => s.dispose(),
     );
 
-    // 3b. Transact sub-steps
     record('server_eval', 'transact_encrypt_catalog_3x', () => {
       withScope((s) => {
         encryptVec(s, [ref.unit_price]);
@@ -296,7 +289,6 @@ function benchProfile(
       ({ s }) => s.dispose(),
     );
 
-    // 3c. Full Transact Algorithm 1 (matches server/src/routes/transact.ts timing scope)
     recordWithSetup(
       'server_eval',
       'transact_total',
@@ -334,7 +326,6 @@ function benchProfile(
       ({ s }) => s.dispose(),
     );
 
-    // 4. Artifact Sizes (binary zstd vs Base64 UTF-8)
     const addArtifact = (
       artifact: string,
       obj: { saveToArray(m: typeof ZSTD): Uint8Array; saveToBase64(m: typeof ZSTD): string },

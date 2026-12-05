@@ -236,7 +236,6 @@ async function httpPost(
   };
 }
 
-/** Standalone pure server-eval benchmark (no HTTP, no SQLite, no Base64 reload). */
 function benchStandaloneEval(
   profileId: ProfileId,
   batch: BatchSpec,
@@ -310,7 +309,6 @@ function benchStandaloneEval(
       evaluator.sub(c2, cK, cBill);
     };
 
-    // Prepare packed vectors for SIMD
     const vecQPacked = new Float64Array(slotCapacity);
     const vecPPacked = new Float64Array(slotCapacity);
     const vecDPacked = new Float64Array(slotCapacity);
@@ -402,7 +400,6 @@ async function runProfile(
       throw new Error(`Activation failed for profile ${profileId}`);
     }
 
-    // Capacity boundary checks (0 items and slot_capacity + 1 items)
     const emptyRes = await httpPost(srv.baseUrl, '/api/simd/transact-batch', {
       user_id: simdUser,
       items: [],
@@ -441,7 +438,6 @@ async function runProfile(
         discount_code: it.discount_code,
       }));
 
-      // 1. Correctness + zero-padding + size measurement (1 packed SIMD vs m sequential)
       const packedQty = client.encryptVectorWithSize(qtys);
       const simdReqBody = {
         user_id: simdUser,
@@ -511,7 +507,6 @@ async function runProfile(
         });
       }
 
-      // Measure sequential data size (m separate POST /api/transact calls)
       let seqReqBinBytes = 0;
       let seqResBinBytes = 0;
       let seqTotalB64Bytes = 0;
@@ -559,10 +554,8 @@ async function runProfile(
         b64_savings_pct: roundNum((1 - simdTotalB64 / seqTotalB64Bytes) * 100, 2),
       });
 
-      // 2. Standalone Server Eval Benchmark (SIMD vs Sequential)
       benchStandaloneEval(profileId, batch, rawPerfRows, perfSummaries);
 
-      // 3. E2E HTTP Benchmark (1 SIMD batch request vs m sequential POST /api/transact requests)
       const simdE2e = await measureRunsAsync(
         async () => {
           const qB64 = client.encryptVector(qtys);
