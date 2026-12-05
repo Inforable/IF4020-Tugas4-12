@@ -1,4 +1,4 @@
-# Toko Daring FHE CKKS (IF4020 Tugas 4 — Kelompok 12)
+# Toko Daring FHE CKKS (IF4020 Tugas 4, Kelompok 12)
 
 Aplikasi toko daring sederhana yang menjalankan perhitungan tagihan dan pembaruan saldo langsung di atas *ciphertext* menggunakan skema enkripsi homomorfik **Cheon-Kim-Kim-Song (CKKS)**. Perangkat klien membangkitkan kunci, mengenkripsi seluruh nilai finansial sebelum keluar dari peramban, lalu mendekripsi respons dari server; kunci rahasia (`secret.key`) tidak pernah meninggalkan klien. Server hanya menyimpan artefak publik (`params`, `public.key`, `relin.key`), katalog non-sensitif, serta saldo dan riwayat terenkripsi.
 
@@ -77,7 +77,7 @@ Setiap halaman layanan menampilkan potongan Base64 ciphertext yang dikirim/diter
 
 ### Alur Penggunaan GUI
 
-1. **Activate:** Masukkan `user_id` (1–64 karakter `A-Z a-z 0-9 _ -`) dan pilih profil `standard` atau `high_precision`. Klien membangkitkan kunci, mengirim `params`, `public.key`, `relin.key`, dan Enc(0) ke server, lalu menampilkan saldo awal ≈ 0. Kunci disimpan di IndexedDB peramban setelah server menerima aktivasi.
+1. **Activate:** Masukkan `user_id` (1 sampai 64 karakter `A-Z a-z 0-9 _ -`) dan pilih profil `standard` atau `high_precision`. Klien membangkitkan kunci, mengirim `params`, `public.key`, `relin.key`, dan Enc(0) ke server, lalu menampilkan saldo awal ≈ 0. Kunci disimpan di IndexedDB peramban setelah server menerima aktivasi.
 2. **Simpan kunci:** Buka **Akun & Kunci** lalu klik **Ekspor .zip** (atau ekspor kelima berkas terpisah). Simpan berkas ini; tanpa `secret.key` saldo dan riwayat tidak dapat didekripsi lagi.
 3. **Topup:** Isi nominal (contoh `100000` atau `12500.75`) lalu klik **Enkripsi & topup**. Tabel riwayat topup sesi membandingkan saldo hasil dekripsi dengan jumlah acuan.
 4. **Transact:** Pilih produk, kode diskon, dan kuantitas. Perkiraan tagihan dihitung lokal dari katalog publik. Tombol **Isi contoh acuan (22.000)** mengisi PROD-001 × 2 dengan DISC-COMBO10. Setelah membayar, GUI menampilkan tagihan dan saldo hasil dekripsi, tanda "sesuai acuan" terhadap rumus $t = (p \times q \times (1 - d)) - k$, serta peringatan merah bila saldo menjadi negatif (server tetap memproses transaksi karena tidak dapat membandingkan ciphertext).
@@ -131,7 +131,7 @@ npm run typecheck:client
 npm test
 ```
 
-Untuk mengulang seluruh pengukuran performa (`5` warm-up + `30` run, timer monotonik `performance.now()`, median dan P95 *nearest-rank*), ukuran artefak biner vs Base64, uji akurasi 5 rangkaian transaksi, batas `U07`/`U09`, serta skenario API `U01`–`U06`, `U08`, `U10` dan latensi E2E:
+Untuk mengulang seluruh pengukuran performa (`5` warm-up + `30` run, timer monotonik `performance.now()`, median dan P95 *nearest-rank*), ukuran artefak biner vs Base64, uji akurasi 5 rangkaian transaksi, batas `U07`/`U09`, serta skenario API `U01` sampai `U06`, `U08`, `U10` dan latensi E2E:
 
 ```bash
 npm run bench:perf      # Keygen, kriptografi klien, evaluasi server, & ukuran artefak (2 profil)
