@@ -106,7 +106,7 @@ CKKS hanya mampu mewakili nilai dalam rentang modulus yang tersisa. Setelah dua 
 
 ## Kontrak REST API
 
-Semua request ber-body dan respons memakai `Content-Type: application/json; charset=utf-8` dengan batas body server minimal `32 MiB` (dibutuhkan untuk `relin.key` profil `N = 16384`). Detail skema JSON dan kode galat lengkap ada di [docs/kontrak.md](docs/kontrak.md). Dokumentasi API yang di-host (deskripsi, tipe masukan/keluaran, contoh `curl`, dan kode galat) tersedia di **https://inforable.github.io/IF4020-Tugas4-12/** (sumber: [docs/index.html](docs/index.html)).
+Semua request ber-body dan respons memakai `Content-Type: application/json; charset=utf-8` dengan batas body server minimal `32 MiB` (dibutuhkan untuk `relin.key` profil `N = 16384`). Detail skema JSON dan kode galat lengkap ada di [docs/kontrak.md](docs/kontrak.md). Dokumentasi API yang di-host (deskripsi, tipe masukan/keluaran, contoh `curl`, dan kode galat) tersedia di **https://inforable.github.io/IF4020-Tugas4-12/** (sumber: [docs/index.html](docs/index.html)). Halaman tersebut ditulis sebagai HTML statis tanpa generator dokumentasi dan di-host dengan GitHub Pages dari folder `docs/` pada branch `main`.
 
 | Layanan | Method & Path | Masukan Utama | Status Sukses |
 |---|---|---|---|
