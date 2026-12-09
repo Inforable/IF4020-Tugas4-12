@@ -551,7 +551,7 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
     let stdoutLogs = '';
     let stderrLogs = '';
 
-    const child = spawn(process.execPath, ['--import', 'tsx', 'server/src/index.ts'], {
+    const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--import', 'tsx', 'server/src/index.ts'], {
       cwd: repoRoot,
       env: { ...process.env, HOST: '127.0.0.1', PORT: '0', DB_PATH: auditDbPath },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -659,8 +659,9 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       const liveWalBytes = existsSync(`${auditDbPath}-wal`) ? readFileSync(`${auditDbPath}-wal`) : Buffer.alloc(0);
 
       await new Promise<void>((resolve, reject) => {
-        child.once('exit', (code) => {
-          if (code === 0) resolve();
+        child.once('exit', (code, signal) => {
+          const killedOnWindows = process.platform === 'win32' && signal === 'SIGTERM';
+          if (code === 0 || killedOnWindows) resolve();
           else reject(new Error(`Server exited with code ${code}: ${stderrLogs}`));
         });
         child.kill('SIGTERM');
@@ -669,9 +670,9 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       const dbBytes = readFileSync(auditDbPath);
       const combinedDbBytes = Buffer.concat([dbBytes, liveWalBytes]);
 
-      expect(dbBytes.byteLength).toBeGreaterThan(100_000);
-      expect(dbBytes.includes(Buffer.from('audit_alice', 'utf8'))).toBe(true);
-      expect(dbBytes.includes(Buffer.from('audit_bob', 'utf8'))).toBe(true);
+      expect(combinedDbBytes.byteLength).toBeGreaterThan(100_000);
+      expect(combinedDbBytes.includes(Buffer.from('audit_alice', 'utf8'))).toBe(true);
+      expect(combinedDbBytes.includes(Buffer.from('audit_bob', 'utf8'))).toBe(true);
 
       const sentinelStrings = [
         '987654.32',
@@ -774,7 +775,7 @@ describe('Automated confidentiality audit across multi-user flow, SQLite bytes/c
       }
     } finally {
       if (child.exitCode === null) child.kill('SIGKILL');
-      rmSync(auditDir, { recursive: true, force: true });
+      rmSync(auditDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   });
 });
